@@ -49,6 +49,15 @@ the idiom: Babylonian, a papyrus ground, cuneiform geometry. Plates are drawn in
 (`build/make_art.py`), no lettering; the type is set in `source/cover_front.tex` and
 `source/cover_back.tex`.
 
+## The commit this edition cites
+
+`\bookCommit` in `source/identity.tex` is the short hash of the commit that holds the
+manuscript, the specification, the implementation and the demonstration. The history is:
+first commit `7ac8dfb` (full hash `7ac8dfbfac475f6ec3cbc647f6980ffca820ee58`) shipped the
+complete edition with `\bookCommit` still at the placeholder; the hash was written into the
+colophon and the book rebuilt, giving the edition in `output/KIANU.pdf`. Nothing else in the
+text depends on the hash, so the page count and the index are unchanged by the substitution.
+
 ## Implementation
 
 `pip install cryptography` then `python3 -m pytest tests/ -q` and `python3 -m kianu demo`. The
