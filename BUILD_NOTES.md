@@ -63,12 +63,21 @@ now part of `verify.py`, so the build fails on the next one.
 
 ## The commit this edition cites
 
-`\bookCommit` in `source/identity.tex` is the short hash of the commit that holds the
-manuscript, the specification, the implementation and the demonstration. The history is:
-first commit `7ac8dfb` (full hash `7ac8dfbfac475f6ec3cbc647f6980ffca820ee58`) shipped the
-complete edition with `\bookCommit` still at the placeholder; the hash was written into the
-colophon and the book rebuilt, giving the edition in `output/KIANU.pdf`. Nothing else in the
-text depends on the hash, so the page count and the index are unchanged by the substitution.
+`\bookCommit` in `source/identity.tex` names the commit whose sources make this edition. A
+commit cannot hold a hash of itself, so this takes two steps: the sources are committed
+first, and the hash of that commit is written into the colophon and the book rebuilt. The
+history is
+
+- `7ac8dfb` (`7ac8dfbfac475f6ec3cbc647f6980ffca820ee58`): the complete edition ---
+  specification, implementation, demonstration, twenty chapters, three appendices;
+- `bb897b7` (`bb897b7c8017af9fa7027ae345c967d276808422`): the two layout fixes listed
+  above and the collision check in the gate;
+- the commit that records the hash. It differs from the commit it names only in
+  `\bookCommit` itself and in the rebuilt PDF; every other byte of the sources is the
+  edition it cites.
+
+Nothing else in the text depends on the hash: the page count, the index and the word count
+are unchanged by the substitution.
 
 ## Implementation
 
