@@ -1,0 +1,224 @@
+% =====================================================================
+%  Front matter: half-title, title, copyright, dedication, epigraph,
+%  contents, lists, preface, how to read this book.
+% =====================================================================
+
+% ---- half-title ------------------------------------------------------
+\thispagestyle{empty}
+\vspace*{2.6in}
+\begin{center}
+{\displayfont\fontsize{19}{24}\selectfont\color{ink}\bookTitle}\\[10pt]
+{\color{indigo}\rule{0.28\textwidth}{0.5pt}}
+\end{center}
+\clearpage
+
+% ---- title page ------------------------------------------------------
+\thispagestyle{empty}
+\vspace*{0.80in}
+\begin{center}
+{\labelfont\addfontfeatures{LetterSpace=12}\fontsize{8.6}{10.4}\selectfont\color{indigo}TICO INTERNET LLC}\par\vspace{6pt}
+{\color{hair}\rule{0.58\textwidth}{0.4pt}}\par\vspace{26pt}
+{\displayfont\fontsize{31}{37}\selectfont\color{ink}\bookTitle}\par\vspace{14pt}
+{\itshape\fontsize{12.6}{17}\selectfont\color{slate}\bookSubtitle}\par\vspace{22pt}
+{\color{indigo}\rule{0.36\textwidth}{0.6pt}}\par\vspace{18pt}
+{\labelfont\addfontfeatures{LetterSpace=6}\fontsize{12.2}{15}\selectfont\color{ink}\bookAuthor}\par
+\vfill
+{\itshape\fontsize{9.6}{12.6}\selectfont\color{slate}
+An agent's own key, its own record, in the open:\par
+the five rules of ASAIOVP, the landscape they sit in,\par
+and a working record of two agents that meet.}\par\vspace{22pt}
+{\labelfont\fontsize{9.4}{11.4}\selectfont\color{ink}\bookImprint}\par\vspace{2pt}
+{\footnotesize\color{slate}\bookEdition}\par
+\vspace*{0.4in}
+\end{center}
+\clearpage
+
+% ---- copyright page --------------------------------------------------
+\thispagestyle{empty}
+\vspace*{0.3in}
+{\small
+\noindent\textit{\bookTitle}\\
+\textit{\bookSubtitle}\\[12pt]
+\noindent\copyright\ \bookCopyright\ \bookAuthor. All rights reserved.\\[8pt]
+\noindent Published by \bookImprint. \bookEdition.\\[8pt]
+\noindent Licensed under the \bookLicense. You may obtain a copy of the licence at\\
+\noindent\url{https://www.apache.org/licenses/LICENSE-2.0}.\\[8pt]
+\noindent DOI: \href{https://doi.org/\bookDOI}{\texttt{\bookDOI}}\\[8pt]
+\noindent The specification and the reference implementation, including the two-entity
+demonstration quoted in this book, are kept in one repository at\\
+\noindent\url{https://github.com/lordxmen2k/KIANU}. The source ledger of this edition records
+every source cited and the row it is cited from.\\[12pt]
+\noindent\textbf{Subject headings.} Agent identity; decentralised identifiers; public
+registries; capability authorization; key rotation; protocol design; open-source software.\\[12pt]
+\noindent\textbf{What this book is.} An account of a protocol position, ASAIOVP, which puts an
+agent's own key at the root of its identity and its own claims in clear on one named public
+chain, and sets that position against the agent-identity landscape of December 2026. The book
+states the five rules, reads the prior art each of them inherits, states the case against from
+the enterprise, the regulator and the engineer, and carries the reference implementation of the
+record, including a demonstration in which two organisations' agents complete a delegated
+operation and are refused when they step outside their scope.\\[8pt]
+\noindent\textbf{What this book is not.} It is not a standards document, not a deployment guide
+and not legal advice. It does not claim to be the first agent identity protocol, nor the first
+registry on a chain: both exist, and the book names them. The novelty it claims is a combination
+and two departures, at a stated survey date. Studies by others are reported as recorded.\\[12pt]
+\noindent\textbf{Facts current as of} \bookFactsDate.\\[12pt]
+\noindent\textbf{Typesetting.} Text and display in IBM Plex Serif, labels in IBM Plex Sans,
+code in IBM Plex Mono, mathematics in Libertinus Math. The typefaces are used under the SIL
+Open Font License 1.1.\\[12pt]
+\noindent\textbf{ISBN:} not assigned to this edition.\\[10pt]
+\noindent\textbf{Disclaimer.} The author has taken care in the preparation of this book, but
+makes no warranty of accuracy or completeness. The sources named in the notes and references
+govern, and every figure taken from another's study is dated in the text.
+}
+\clearpage
+
+% ---- dedication ------------------------------------------------------
+\thispagestyle{empty}
+\vspace*{2.9in}
+\begin{center}
+{\itshape\fontsize{12.4}{17}\selectfont\color{slate}For the ones who would rather own the name\\ than rent it from a sponsor.}
+\end{center}
+\vfill
+\clearpage
+
+% ---- epigraph --------------------------------------------------------
+\thispagestyle{empty}
+\vspace*{1.9in}
+\begin{center}
+\begin{minipage}{0.82\textwidth}
+{\itshape\fontsize{12.0}{17.2}\selectfont\color{ink}
+An agent that owns its key through pre-committed successors is running a design that
+already exists. What is not yet stated together is the whole package.\\par}\vspace{6pt}
+{\small\color{slate}\hfill Survey of the landscape, 24 December 2026}\par\vspace{22pt}
+{\itshape\fontsize{12.0}{17.2}\selectfont\color{ink}
+On-chain agent identity is therefore a crowded and partly disappointing field rather than
+an empty one.\\par}\vspace{6pt}
+{\small\color{slate}\hfill The same survey, on the registry}\par
+\end{minipage}
+\end{center}
+\clearpage
+
+% ---- contents --------------------------------------------------------
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ---- preface ---------------------------------------------------------
+\chapter*{Preface}
+\phantomsection
+\addcontentsline{toc}{chapter}{Preface}
+\markboth{Preface}{}
+
+On 24 December 2026 a survey was made of the agent-identity landscape, with one question:
+is this protocol new, or is it the field's work with a different name? The answer took a
+paragraph to state and a book to argue. The protocol, ASAIOVP, is not an invention in its
+parts. Its root, an agent that owns the key and needs no sponsor, belongs to the
+self-sovereign identifier tradition, a W3C Recommendation since July 2022 \src{1} and
+implemented on Ethereum since the ERC-1056 method \src{2}. Its register, a public chain of
+agents, is the most active construction site in the field: a draft Ethereum standard for
+trustless agents had registered ten thousand identities by April 2026 \src{3}\src{4}, a
+Chinese national standard for agent identity management on blockchains entered drafting in
+September 2026 \src{5}, and an operated identity network had opened social access in October
+\src{6}. Its pre-rotation is a policy variant of KERI's pre-committed key rotation \src{7}.
+Its authorisation claims belong to the UCAN and OAuth families \src{9}\src{10}.
+
+What the survey did not find, among the designs it examined, was a specification that stated
+the whole package at once: the agent's own key at the root; the agent as the sole author of
+its public record of skills, assignment and scope; every change an entry in clear on one
+named public chain; pre-committed rotation with no recovery path; and verification only as a
+live check at the moment of an operation. That is a claim of combination, made on a date,
+and this book is the argument for it.
+
+The book also has a second subject, which turns out to be the more useful one. Two of the
+five rules run against the direction the field is actually moving in. The consensus of late
+2026, as its own landscape report describes it, is a human sponsor bound to each agent,
+short-lived scoped credentials, and runtime rather than login-time authorisation, with a
+standards stack assembled around it \src{31}. ASAIOVP has no sponsor: delegation is optional
+and is a claim, not a precondition \src{35}. The consensus keeps the records it can private,
+and the European advice is to keep personal data off chains altogether \src{44}. ASAIOVP
+writes them in clear. A reader is entitled to ask why, and the book answers with the argument
+rather than with the mechanism, because the argument is where the design lives.
+
+The third subject is the record itself. A position is worth as much as the thing it can
+produce, so the protocol has a reference implementation in Python, in the same open-source
+repository as this book, and the repository holds a demonstration in which two organisations
+each register an agent, one assigns an action over one consignment to the other, the second
+agent performs it and passes a four-leg check, then files a claim that adds a skill and one
+that narrows a scope, and the verifier sees both; the first agent rotates its key, and an
+operation signed by the key it superseded is refused. That run is quoted in this book from
+its own transcript. It is small, and the book is careful about what it shows: it shows that
+the rules can be written as code and read back, not that a market will accept them.
+
+The research question therefore had to be asked, and the answer is usable. ASAIOVP is a
+distinctive set of constitutional rules laid over well-known parts, at least one of which is
+being standardised by institutions that have chosen the opposite rules. The book is written
+to be worth reading when the next draft lands. It is a book about a position, not a claim of
+priority.\\[10pt]
+\hfill G. E. N. M., \bookFactsDate
+
+% ---- how to read -----------------------------------------------------
+\chapter*{How to read this book}
+\phantomsection
+\addcontentsline{toc}{chapter}{How to read this book}
+\markboth{How to read this book}{}
+
+The book has six parts. Part I states the object: the two names, what the survey found, and
+the five rules in their final wording. Part II reads what the protocol inherits, one lineage
+at a time, with what each precedent already does and the one thing it does not. Part III
+reads the two departures, no sponsor and nothing hidden, and the third rule that the field
+has the architecture for and this protocol has deliberately removed, mortality. Part IV is
+the record: the entry, the view at a moment, the live check, and the two-entity
+demonstration, read line by line from its transcript. Part V is the case against, stated
+fairly and at its strongest, from the sponsor's seat, the regulator's and the engineer's.
+Part VI is the verdict at the facts date and the observations that would overturn it.
+
+Three habits make the rest easier to read. The first is that the five rules have one
+wording, in Chapter 3, and every later chapter uses that wording rather than a synonym. The
+second is that a claim about the field is always dated: the survey is of 24 December 2026,
+the fee figures are of that day, and the two empirical studies of the largest registry were
+made in June and October 2026 and measure different chains. The third is that absence
+claims are written in the only form this field permits: \emph{no earlier specification was
+found to combine these five rules, survey date 24 December 2026}. A sentence without the
+date is not this book's sentence.
+
+A reader who wants the answer in one sitting can read Chapters 1, 3, 14 and 19 in that
+order: the object, the rules, the demonstration and the verdict. A reader who wants to
+argue against the book should read Part V first, then the survey rows in the ledger, then
+Part II: the prior art is the strongest objection to any claim of novelty, and the book
+would rather be read against than accepted.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{7}{8.6}\selectfont]
+  \draw[color=indigo,line width=0.9pt] (2.62,0.20) -- (2.62,-5.35);
+  \foreach \y in {0.20,-0.95,-2.10,-3.25,-4.40,-5.15} {
+    \fill[color=indigo] (2.62,\y) circle (1.9pt);
+  }
+  \node[anchor=north east,text=indigo,align=right] at (2.42,0.30) {Aug 2025};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,0.30)
+    {ERC-8004, the draft standard for trustless agents, is created \src{3}};
+  \node[anchor=north east,text=indigo,align=right] at (2.42,-0.85) {Jan 2026};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,-0.85)
+    {KERI 1.1 is published on 21 January; GLEIF's vLEI v4.0 names it in March \src{8}\src{25}};
+  \node[anchor=north east,text=indigo,align=right] at (2.42,-2.00) {Jun 2026};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,-2.00)
+    {Ten thousand mainnet agent identities are measured; ten largest wallets hold 51.4 per cent \src{4}};
+  \node[anchor=north east,text=indigo,align=right] at (2.42,-3.15) {Aug--Oct 2026};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,-3.15)
+    {IDSync's landscape; TC590 drafting; CAICT opens access; 3, 4 and 15 per cent valid across
+     three chains \src{31}\src{5}\src{6}\src{24}};
+  \node[anchor=north east,text=indigo,align=right] at (2.42,-4.30) {24 Nov 2026};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,-4.30)
+    {OpenID's Agent Auth working group is announced \src{35}};
+  \node[anchor=north east,text=indigo,align=right] at (2.42,-5.05) {24 Dec 2026};
+  \node[anchor=north west,text width=8.6cm,align=left] at (2.86,-5.05)
+    {The survey behind this book; the facts date of this edition};
+\end{tikzpicture}
+\caption[The field in seventeen months]{The field in seventeen months, from ERC-8004 to the
+survey. Dates are those the sources record; the two empirical studies are separate
+measurements of separate chains and are not added together.}
+\label{fig:00-field}
+\end{figure}

@@ -1,0 +1,14 @@
+== 1. gates on the manuscript
+check_manuscript: ok
+== 2. word count from the book's own source
+words: 33452
+== 3. the book, passes with the index
+== 4. page count into source/generated.tex, iterated to a fixed point
+  pass 1: pages 0 -> 135 (total 137 with the two cover leaves)
+  pass 2: pages 135 -> 135 (total 137 with the two cover leaves)
+== 5. the index rebuilt at the settled pagination
+  index pass 1: pages 135
+  index pass 2: pages 135
+== 6. verify the finished PDF
+pages: 137
+verify: ok

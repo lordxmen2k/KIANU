@@ -1,0 +1,110 @@
+\chapter{The sponsor's case}
+\label{ch:16}
+\chapterlead{Part V states the case against the protocol from the three seats that make it
+best. This chapter is the sponsor's: three arguments that the design it replaces is not a
+convenience but a mechanism for assigning responsibility, and an honest account of where they
+land and where they do not.}
+
+\section{The case at its strongest}
+\idx{sponsor}\idx{legal person}
+The case for sponsorship is not that it is easier to build. It is that a credential is a
+representation made by a legal person.
+
+An agent's claim about itself is a statement by a key. A credential is a statement by an
+issuer, and the issuer can be a party to a contract, a defendant in an action and the subject
+of a regulator's order. When a bank asks what an agent is and who answers for it, the
+consensus stack has an answer in one step: the issuer of its credential. The claim record has
+an answer in three: find the record, fold it, read the principal the agent named --- and then
+ask how the verifier knows that the named principal agreed. The OpenID working group's scope
+sentence is the clearest statement of the difference: an agent proves whom it acts for and
+which legal person is the principal \src{35}. In the question the protocol answers with a
+claim, the consensus answers with a signature by the principal's own system.
+
+That is the first argument and it is the strong one. A record can say that Kestrel Freight
+assigned a customs filing to Orinoco Clearing; it cannot make Kestrel Freight answer for what
+Orinoco did with the assignment. A credential issued by Kestrel's system is a promise, and a
+promise by a party is something a court can hold someone to.
+
+\section{Recovery, and the operational record}
+\idx{recovery}\idx{loss}
+The second argument is operational, and the numbers the survey collected support it. A
+population of agents does not hold keys well. The largest registry's first ten thousand
+identities: 67 with a service record, 51.4 per cent of them in ten wallets, 3, 4 and 15 per
+cent of registrations across three chains resolving to a live endpoint \src{4}\src{24}. That
+is what an open registry filled with when registration was free and no one stood behind the
+entries. A design that requires every holder to keep a key for ever, with no recovery, is a
+design that must expect an abandonment rate and has no answer to it.
+
+The sponsor does have an answer: re-issue \src{36}. The protocol's answer is pre-commitment,
+which protects the name from theft and does nothing about a key dropped in a canal. A firm
+telling a customer to use an unsponsored agent is telling the customer that the agent's
+identity survives exactly as long as its key does.
+
+Both sides should be exact about one thing here. A design that requires a key for ever is not merely harder than a design that re-issues; it is harder for a reason that the field's own demographic record predicts. Ten thousand identities with 67 service records is not a population that needed a recovery path in order to be sparse. It is a population that did not maintain anything. A verifier reading a record at a position does not know whether the key that signed at that position is still held by anyone, and it cannot find out from the record \src{4}\src{45}. The sponsor's system would at least have an administrator who noticed the agent had stopped calling. This is the strongest operational form of the sponsor's case and the protocol has no answer to it beyond the custody instruction of Chapter 10.
+
+\section{The filter}
+\idx{registration}\idx{placeholder}
+The third argument is the one the empirical studies hand the sponsor. Open registration filled
+with placeholders. 67 of ten thousand identities exposed a service record; 19 of them
+combined metadata, services, feedback and cross-chain registration; and in a second study
+across three chains, the great majority of reviewers were classified as coordinated
+\src{4}\src{24}.
+
+The sponsor is a filter. A credential issued after a firm's onboarding says that somebody did
+the checks: the entity exists, the person exists, the account belongs to them. That is exactly
+the property that open registration lacks, and the field's convergence on the sponsored model
+is the field's response to watching an open registry fill with noise \src{31}.
+
+The protocol's answer is that a claim record is not a registry of everything. A verifier reads
+the record of an agent it has a reason to deal with, and judges the entries; a record full of
+nothing is a record that tells a verifier nothing, and the cost falls on the agent that wrote
+it rather than on the field. Whether that is enough -- whether the absence of a filter can be
+tolerated by a verifier reading a record it has no way to judge -- is not settled by argument,
+and the book says so.
+
+\section{Where the case lands}
+\idx{accountability}
+The sponsor's case is strongest on operations and on the moment of onboarding, and weakest on
+what it knows. Three qualifications, each of which the sponsor's own side should accept.
+
+First, a sponsor can only attest to what it knows, and the things a verifier increasingly needs
+to know are historical: what this agent did, for whom, and whether its claims changed. A
+credential is a statement about the present at the moment of issue; the numbers the field
+measured describe a registry that was issued and then not updated --- a registration file
+that does not resolve is a credential whose issuer did not check, or checked once.
+
+Second, the filter is a gatekeeper, and a gatekeeper can refuse. The same property that makes
+a sponsor a filter makes it a point of control; the registry that starts permissionless ends
+operated, and the survey found three operated registries in the field \src{5}\src{6}. Whether
+that is a cost or a benefit depends on whether a party wants the refusal to be possible.
+
+Third, a credential does not answer the question this protocol asks. A credential tells a
+verifier what an issuer says about an agent at issue. A record tells a verifier what the agent
+itself said, at which position. If the answer a verifier needs is \emph{what does this agent
+claim it can do, right now, and what did it say last month}, the credential is silent and the
+record is not.
+
+\begin{findingbox}[Observed: the strongest part of the sponsor's case]
+The sponsor supplies appointments of responsibility that a claim cannot make: a legal person
+who promised something and can be held to it. It supplies recovery that pre-commitment does
+not. And it supplies a filter that open registration empirically lacked: 67 service records
+in ten thousand identities and 51.4 per cent of them in ten wallets \src{4}\src{35}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The sponsor's case is a case about liability and operations, not
+about identity. On identity the record answers more questions; on liability the credential is
+the only one of the two that is a promise.
+
+\textbf{The decision.} A party that must be able to sue or be sued for an agent's action
+should keep a sponsor. A party that deals with agents it cannot sue should read records. The
+protocol can be adopted for the second without being defended as a replacement for the first.
+
+\textbf{What would change it.} A principal-signed claim --- an assignment counter-signed by
+the principal's own key --- would close most of the gap between a claim and a credential while
+keeping the record. A deployment spiking the abandonment rate would strengthen the recovery
+argument past rebuttal.
+
+\textbf{The limit.} This chapter states the sponsor's case in its best light and qualifies it
+thrice. Chapter 19 puts the two cases side by side, and neither wins on every point.
+\end{decisionbox}

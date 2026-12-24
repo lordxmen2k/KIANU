@@ -1,0 +1,143 @@
+\chapter{Entries, fields and the canonical form}
+\label{ch:11}
+\chapterlead{Part IV reads the record as a machine. This chapter takes the entry apart: its
+nine fields, the canonical form that makes two implementations agree about a signature, the
+three types and the bodies they carry, and the seal that links each entry to the one before.}
+
+\section{Nine fields}
+\idx{entry}\idx{field}
+An entry is a record of one statement, and it has nine fields \src{45}. Six are the record
+itself; one is the body; one is the seal; one is the seal's own digest.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.14\textwidth}P{0.20\textwidth}Y@{}}
+\toprule
+\textbf{Field} & \textbf{Value} & \textbf{What it is for} \\
+\midrule
+\code{v} & 1 & the version of the format; an unknown version is refused \\
+\code{chain} & name & the record the entry belongs to; \code{kianu-reference} in the demonstration \\
+\code{seq} & integer & the position in the chain, from 0 \\
+\code{prev} & 64 hex & the hash of the entry at the position before; sixty-four zeros at position 0 \\
+\code{type} & register, claim, rotate & the kind of statement \\
+\code{agent} & \code{ki1:...} & the identity the entry is about \\
+\code{body} & object & what the entry states, in the form its type gives it \\
+\code{sig} & key, alg, value & the compressed public key, \code{secp256k1-sha256}, the signature \\
+\code{hash} & 64 hex & sha256 of the entry without this field \\
+\bottomrule
+\end{tabularx}
+\caption{The nine fields of an entry.}
+\label{tab:11-fields}
+\end{table}
+
+Nine is not a number chosen for symmetry, and the cost of a tenth is worth stating. Every field is read by every verifier on every fold of every record, so a field is a permanent tax on the check; and a field that may be omitted or defaulted is a place where two implementations can disagree about the canonical form. The nine are the smallest set from which a reader can recompute a signature, recompute a digest, and know which key to check the signature against. A tenth field --- a timestamp, a previous view digest, a block number --- would be legible and would change the format: a timestamp would make the position and the time one thing (Chapter 12), a view digest would make a view a commitment rather than a reading, and a block number would bind the record to a particular chain's block space. Each of those is a coherent extension and none is in the specification, which is why the specification lists three types and nine fields and calls the list closed \src{45}. The fields are worth reading as a sentence. An entry says: at position \code{seq} of this
+named \code{chain}, following the entry whose digest is \code{prev}, this \code{agent} states
+this \code{body}, under version \code{v}, and the statement is signed by this \code{key} and
+has this \code{hash}. The signature covers everything but the signature and the hash; the
+hash covers everything but the hash itself.
+
+\section{The canonical form}
+\idx{canonical form}\idx{signature}
+A signature is over bytes, and the same statement can be written as bytes in many ways: keys in
+a different order, a space after a comma, a newline, a different escaping. If two
+implementations serialise the same object differently, they disagree about the signature and
+the disagreement looks exactly like a forgery.
+
+The rule here is one sentence: UTF-8 JSON, keys sorted, no insignificant whitespace
+\src{45}. The implementation writes it as a call to the standard library's serializer with
+sorted keys and a separator that omits the spaces \src{46}. A reader of the specification can
+write the same line in any language, which is the point: a canonical form is a compatibility
+promise, not a convenience.
+
+\section{Three types, three bodies}
+\idx{register}\idx{claim}\idx{rotate}
+A \code{register} entry names the key and the commitment to its successor:
+\code{\{key, commit\_next\}}. It is the agent's first entry and it must be signed by the key
+it names. The identity is checked against the key in the same step: the agent field must be
+the hash of the key that signed \src{45}.
+
+A \code{claim} entry carries the claims as a full statement:
+\code{\{claims: \{skills, assignments, scope\}\}}. It is a snapshot, not a difference, and
+the reason is the third rule. If a claim were a difference, the view at a moment would be a
+fold over accumulated differences and a reader would have to reproduce the accumulation
+exactly; if a claim is a full statement, the view at a moment is one entry plus the key
+history. A reader who wants the difference between two positions can compute it, and the
+implementation provides the function that does so: given two views it reports the fields that
+changed and their values before and after \src{46}. An assignment is
+\code{\{action, to, resource, scope\}}.
+
+A \code{rotate} entry carries the pre-committed successor:
+\code{\{key, statement, statement\_sig, commit\_next\}}. It is signed by the key being
+replaced, and the statement inside it is the one whose hash was committed by that key.
+Chapter 6 set out why the statement is not a whole entry: its position and its predecessor's
+hash are not known when the commitment is made.
+
+There is no fourth type. The specification lists three and the implementation's shape rule
+refuses anything else \src{45}\src{47}.
+
+\section{The seal and the chain}
+\idx{hash chain}\idx{sealing}
+To seal an entry is to sign it and then digest it. The signature is over the canonical form of
+the entry without \code{sig} and \code{hash}; the digest is over the entry including its
+signature and without the digest field. Both steps are in one function in the reference
+implementation, and that function cannot be called twice on the same entry without changing
+the hash: both fields are overwritten each time, so the entry that results is always a function
+of its eight remaining fields \src{46}.
+
+A chain is then a sequence in which each entry's \code{prev} equals the digest of the entry
+before it, beginning from sixty-four zeros. A reader who has the sequence can check the whole
+of it without trusting the sequence's author: each digest is recomputed, each link is
+compared, each signature is verified against the key current at its position \src{46}. The
+verification function returns a boolean or raises, and the tests assert that four kinds of
+altered record are refused rather than accepted: an entry altered in place, an entry that
+points at the genesis instead of its predecessor, an entry whose position does not match its
+place, and an entry whose type is unknown \src{47}.
+
+\begin{record}
+{
+  "v": 1,
+  "chain": "kianu-reference",
+  "seq": 4,
+  "prev": "3b1f...a9c2",
+  "type": "claim",
+  "agent": "ki1:83e403495138b9400941d0ddd3dac1d69941e964",
+  "body": {
+    "claims": {
+      "skills": ["freight.book"],
+      "assignments": [
+        {"action": "customs.file", "to": "ki1:7b69...", 
+         "resource": "consignment/C-4417", "scope": "consignment/*"}
+      ],
+      "scope": ["consignment/*"]
+    }
+  },
+  "sig": {"key": "02e61d...", "alg": "secp256k1-sha256", "value": "30.."},
+  "hash": "c4d0..."
+}
+\end{record}
+
+\begin{caveatbox}[Bound: a hash chain is not a proof against its own author]
+A chain of hashes makes a record tamper-evident to anyone who has already seen a digest, and it
+makes a record ordered. It does not make a record honest: an agent can write a claim that is
+false, and the chain will seal it. What the chain promises is that nobody, including the agent,
+can change what was written without changing every digest after it --- and that a reader who
+has any digest at a position can detect the change \src{16}.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The record is nine fields, three types and two digests. The
+canonical form and the snapshot claim are the two decisions that let two independent
+implementations compute the same view of the same chain.
+
+\textbf{The decision.} An implementation that wants to interoperate must write the canonical
+form exactly and must treat a claim as a full statement. Both are cheap to state and both are
+where a second implementation will first diverge.
+
+\textbf{What would change it.} A different claim encoding --- differences rather than
+snapshots --- would change the cost of a view from one lookup to a fold over the whole chain,
+and would remove the property that a narrowing is visible in a single entry.
+
+\textbf{The limit.} This chapter reads the schema and the seal. It does not say what the view
+computes from the entries, which is Chapter 12, or what the check makes of a view, which is
+Chapter 13.
+\end{decisionbox}

@@ -1,0 +1,57 @@
+# Build notes
+
+Notes on how this edition is produced. Not part of the book.
+
+## Pipeline
+
+```
+sh build/make_covers.sh   # build/make_art.py -> figures/cover_*_art.pdf; two xelatex passes each cover
+sh build/build.sh         # gates -> word count -> xelatex passes + makeindex -> page fixed point -> verify
+```
+
+`build/build.sh` steps: `check_manuscript.py`; word count with listings stripped; `xelatex`,
+`makeindex`, `xelatex` twice; page count written to `source/generated.tex` and iterated to a
+fixed point; the index rebuilt at the settled pagination; then `verify.py`.
+
+`SOURCE_DATE_EPOCH=1798070400` is exported so the PDF is reproducible to the day of the facts
+date.
+
+## Gates
+
+`build/check_manuscript.py`: twenty chapters, each with a title, a label, a lead, at least
+three sections, a finding or caveat box, a decision box with its four fixed parts, four index
+entries, a citation drawn from the ledger, no banned string, and 1,150 words of prose --- the
+`record` and `Verbatim` environments are stripped before counting so a chapter cannot reach
+the floor on a listing.
+
+`build/verify.py`: LaTeX errors, undefined references, overfull hboxes over 25 pt, missing
+characters, the count of `Warning` in the log, trim size, embedded fonts, stray tokens and
+`??` in the extracted text, the PDF outline against the contents, at least twenty decision
+boxes in the text, and the safe area of every word on every page.
+
+## Things that needed a fix
+
+- `\wedge` was defined in the preamble and already exists in LaTeX; removed.
+- `breaklines` in a `Verbatim` environment needs `fvextra`, not `fancyvrb`; added.
+- CJK titles in two ledger rows had no glyph in IBM Plex; `\newfontfamily\cjkfont{FandolSong-Regular.otf}`
+  and the appendix generator wraps CJK runs in it.
+- Underscores in URLs and in one index entry needed escaping; `_` is escaped by the appendix
+  generator, and the index entry was renamed.
+- Cover type offsets are in centimetres from the page edge (the trim is 15.24 x 22.86 cm), not
+  in inches; the first layout overlapped and was rebuilt.
+
+## Cover
+
+Style drawn by the house rule, recorded in `research/cover_draw.json`: seed material is the
+DOI, title, subtitle, author, imprint and edition; sha256, first 12 hex digits `1d36a5f19ae8`;
+drawn style **watercolour**, not previously printed in the series. The owner's direction fixed
+the idiom: Babylonian, a papyrus ground, cuneiform geometry. Plates are drawn in code
+(`build/make_art.py`), no lettering; the type is set in `source/cover_front.tex` and
+`source/cover_back.tex`.
+
+## Implementation
+
+`pip install cryptography` then `python3 -m pytest tests/ -q` and `python3 -m kianu demo`. The
+demonstration writes `demo/transcript.txt` only when run as a program; the test suite runs the
+same function with the file not written, so the recorded transcript does not change under a
+test run.

@@ -1,0 +1,49 @@
+{
+  "title": "KIANU",
+  "subtitle": "Agent Identity Without a Central Authority",
+  "seed_material": "10.5281/zenodo.25606283|KIANU|Agent Identity Without a Central Authority|Gerald Enrique Nelson Mc Kenzie|Tico Internet LLC|2026 First Edition",
+  "seed_rule": "sha256 of the seed material as UTF-8, first 12 hex digits read as an integer n; the pool of 14 styles shuffled with Python random.Random(n); the drawn style is the item at index n mod len(pool). A collision with a style already printed in the series moves to attempt 1, the same rule over the unused styles with '|redraw 1' appended.",
+  "drawn_style": "watercolour",
+  "active_attempt": 0,
+  "draws": [
+    {
+      "attempt": 0,
+      "status": "active",
+      "seed_hex": "1d36a5f19ae8",
+      "seed_integer": 32120549513960,
+      "pool_size": 14,
+      "pool": ["watercolour", "Swiss", "blueprint", "holographic", "vaporwave", "minimalist geometric", "retro sci-fi pulp", "woodcut", "isometric 3D", "paper-cut layers", "vintage NASA poster", "cyberpunk neon", "art deco", "ink and line art"],
+      "draw_order": ["cyberpunk neon", "paper-cut layers", "vintage NASA poster", "Swiss", "holographic", "woodcut", "art deco", "retro sci-fi pulp", "ink and line art", "minimalist geometric", "vaporwave", "isometric 3D", "watercolour", "blueprint"],
+      "drawn_index": 12,
+      "drawn_style": "watercolour",
+      "collision_with_used_styles": false,
+      "styles_printed_in_the_series": ["vintage NASA poster", "isometric 3D", "paper-cut layers", "woodcut", "blueprint", "vaporwave", "art deco", "ink and line art"]
+    }
+  ],
+  "owner_direction": "The owner fixed the subject before the draw: the plates are Babylonian, not Egyptian. A papyrus ground, cuneiform-style geometry and symbology, a clay-and-lapis palette. The house draw rule was applied as it stands to the manner, and selected watercolour; the artist's task is therefore a watercolour in a Babylonian idiom.",
+  "style_interpretation": "Watercolour, flat: a granulating papyrus ground laid in broad uneven washes with a darker pooled edge; one subject in ink and pigment; a limited palette of sepia, lapis, ochre and a single reed green; edges that bleed rather than close; the grain of the sheet showing through. The idiom is Babylonian: wedges pressed in rows, a stepped ziggurat, an eight-pointed star, a papyrus strip, lapis glaze.",
+  "draw_order": [
+    "lay the papyrus ground: four broad washes, uneven, with pooled edges and paper grain",
+    "wash the field in lapis above and ochre below, leaving the sheet to breathe between them",
+    "set the subject in ink line and pigment wash: the wedges, the ziggurat, the star",
+    "lift pigment to leave the clear fields where the type will be set",
+    "set all typography in LaTeX over the plates: title, subtitle, author, DOI and edition on the front; title, blurb, author, DOI and edition on the back",
+    "build figures/cover_front.pdf and figures/cover_back.pdf and join them to the interior at build time"
+  ],
+  "standing_rule": "The cover picture of a title must be about that title. A plate may not reuse the geometry of an earlier title in the series: every cover in the series is a different picture of a different subject. The front and the back are two different pictures. The artwork carries no lettering of its own. A style already printed in the series is excluded.",
+  "shipped_artwork": {
+    "style": "watercolour",
+    "idiom": "Babylonian",
+    "method": "procedural, drawn in code by build/make_art.py; no raster art, no generated image",
+    "front": {
+      "file": "figures/cover_front_art.pdf",
+      "subject": "a stepped ziggurat in ochre wash under a lapis sky, and a vertical column of cuneiform wedges beside it, each wedge a mark in the record, an eight-pointed star above the summit"
+    },
+    "back": {
+      "file": "figures/cover_back_art.pdf",
+      "subject": "a papyrus strip of wedge rows ruled in ink, the rows reading downward as a chain of entries, the lapis seal of one wedge set at the foot of the column"
+    },
+    "typesetting": ["source/cover_front.tex", "source/cover_back.tex"],
+    "lettering": "none in the artwork; all type set in LaTeX over the plates"
+  }
+}

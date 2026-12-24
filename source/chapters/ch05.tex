@@ -1,0 +1,147 @@
+\chapter{The public register}
+\label{ch:05}
+\chapterlead{The second rule puts the agent's record on one named public chain. This chapter
+reads what registries of agents already do, measures the largest of them with the numbers two
+empirical studies report, and separates the two jobs a registry can be asked to do: to help a
+party find an agent, and to tell a party what an agent may do.}
+
+\section{What a registry is for}
+\idx{agent registry}\idx{discovery}
+A registry is asked to answer one of three questions, and the three are different enough that a
+design that answers all of them badly is common. \emph{Discovery}: which agents exist that
+offer this, and how do I reach one? \emph{Capability}: what does this agent claim it can do?
+\emph{Reputation}: has this agent done what it claimed, for whom, and with what result? A
+fourth question --- \emph{revocation} --- is usually asked of whichever of the three is
+central.
+
+The registry landscape of 2026 answers them in different places. A survey of the field
+compares enterprise directories, protocol registries and distributed indexes, and finds the
+naming problem still described by Zooko's triangle: a name can be secure, or global, or
+human-meaningful, and not all three \src{28}. A directory built on certificates chooses
+global and secure at the cost of meaning \src{29}. An index that keeps discovery
+privacy-preserving chooses the opposite balance for the lookup and puts the assertions in a
+schema \src{13}. An enterprise directory answers all four questions for the tenants of one
+organisation, and answers none of them for anyone outside it \src{36}.
+
+\section{The largest registry, measured}
+\idx{ERC-8004}\idx{registration file}
+The draft Ethereum standard for trustless agents was created in August 2025 by authors from a
+wallet vendor, a foundation, a search company and an exchange, and it registers an agent as a
+transferable token held by a wallet, with a registration file that is usually an off-chain
+document reached by a URI \src{3}. Authorisation scope is not part of its record; trust is
+carried by separate reputation and validation registries.
+
+Two studies, made seven months apart on different chains, measure how far that has gone. On
+Ethereum mainnet, of the first ten thousand identities, 67 expose service records, 628 receive
+feedback, and 19 combine metadata, services, feedback and cross-chain registration; the ten
+largest owner wallets hold 51.4 per cent of the identities \src{4}. Across Ethereum, BNB Smart
+Chain and Base, between deployment and 13 May 2026, only 3, 4 and 15 per cent of registrations
+exposed a valid registration file with a live service endpoint, and 73.5, 59.2 and 90.6 per
+cent of reviewers were classified as coordinated \src{24}. The numbers are not a verdict on the
+standard; they are a description of what was on chain on those dates. They are also the most
+important thing a designer of a new registry can read, because they say what a registry fills
+with when registration is open and free: mostly placeholders, a heavy concentration of
+ownership, and review activity that a classifier of 2026 thought was mostly coordinated.
+
+\begin{findingbox}[Observed: what the registry measurably is]
+A public agent registry at scale in 2026 is: free to write to, mostly empty, heavily
+concentrated, and filled with records whose off-chain half does not resolve. 67 of ten
+thousand identities exposed a service record; 51.4 per cent of them sat in ten wallets; 3, 4
+and 15 per cent of registrations across three chains resolved to a live endpoint; and 73.5,
+59.2 and 90.6 per cent of reviewers were classified as coordinated \src{4}\src{24}.
+\end{findingbox}
+
+The other registries in the field are not exempt from the same reading, and the survey records
+them so the point is not made about one design: an address-to-endpoint Almanac that held more
+than thirty-six thousand agents in the first quarter of 2026 \src{12}; an operated national
+network that registers identity and capability including skills and issues credential-based
+identity marks \src{6}; a national standard requirements document in drafting since September
+2026 with a large exchange among its drafters \src{5}; an index that advertises sub-second
+revocation and privacy-preserving discovery \src{13}; and a naming service on certificates
+\src{29}.
+
+\section{Find, or authorise}
+\idx{registration}\idx{authorisation}
+The distinction this chapter draws is the one that decides what a registry can be trusted
+for. A registry that helps a party \emph{find} an agent reduces a search problem: here is a
+name, here is where it says it can be reached, here is what it says it does. A registry that
+tells a party what an agent \emph{may do} carries an authority claim: this agent is assigned
+this action over this resource by this delegator, and the record was written by the party
+entitled to write it.
+
+The registries the survey read mostly do the first. The largest maps an identity to an
+off-chain document; the Almanac maps an address to endpoints; the naming service maps a name
+to a certificate; the operated network issues a credential that says who an agent is. The
+second job --- a public record of what an agent has been assigned, by whom, and inside what
+scope --- is not what they are for, and the survey did not find one that does it \src{3}\src{12}\src{6}.
+
+That is the seam the second rule of ASAIOVP is written across: the register is not a directory
+with a policy attached, but the record of the claims themselves, and the claims include
+assignments and scope. A party that wants to know what an agent may do does not fetch a
+credential and interpret it; it folds the agent's chain to a position and applies the four
+legs of Chapter 13.
+
+\begin{caveatbox}[Bound: a registry cannot make a claim true]
+Nothing in a register verifies the claims written to it. An agent that files a claim saying it
+can do customs work has said something, not shown it. The registry's authority is only this:
+whoever holds the key at that position in the record wrote the claim, and the claim has not
+been replaced since. Whether a skill is real, an assignment honoured, or a scope respected is
+the judgement of the party that reads the record, and the protocol deliberately gives that
+party no mechanism beyond its own reading \src{45}.
+\end{caveatbox}
+
+\section{The register this protocol keeps}
+\idx{claim record}
+In ASAIOVP the register is the chain of entries about one agent, written to one named chain in
+clear. It has no separate reputation registry and no validation registry. What it has is the
+claim record: the skills the agent says it has, the assignments it has made to other agents,
+and the scope inside which it says it acts. All three are authored by the agent, in entries
+signed by the key current at that position, and every change is a new entry carrying a full
+statement.
+
+The reference implementation's record is a chain called \code{kianu-reference} written to a
+file, with the same structure a deployment would put on a chain \src{46}. What a deployment
+adds is a node, a fee, and a finality rule; what it does not add is a different schema. That
+is the design choice the survey's finding forces: a registry that is a directory plus a
+credential can be built by an operator and read by its tenants, and a record that is the claim
+itself can only be authored by the agent and read by anyone. The protocol chooses the second
+and pays the price the next section names.
+
+\section{The price of one named chain}
+\idx{chain}\idx{fee regime}
+The third rule names one chain, and naming a chain is a concession the book does not hide. A
+public chain is a shared point of failure: its validators decide what is final, its fee
+market decides what a claim costs, and its upgrade process decides what the rules are next
+year. On 24 December 2026 a compact claim cost cents at 0.080 gwei \src{32}; a 2026 average of
+0.29 gwei was reported in October \src{33}; and the ecosystem's own account noted standard gas
+near 0.15 gwei in May \src{34}. A claim that costs cents today may cost dollars after a busy
+month, and a protocol whose record must be written on every change is exposed to that in a
+way a directory with a database is not.
+
+Removing the registrar therefore moves authority rather than abolishing it. The registrar who
+could refuse to issue is gone; the chain that decides what an entry costs, how long it takes to
+be final, and whether an upgrade keeps the rules is not. The book states this as the honest
+remainder of the open-source position: the specification and the code are open, and the chain
+is not a commons that nobody owns \src{32}.
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} A registry of agents in 2026 is measurably mostly empty and heavily
+concentrated, and it is asked to answer two questions that pull in different directions:
+where to find an agent, and what it may do. The protocol's register answers the second, by
+making the record of claims the register itself, and it pays for that with a dependency on one
+chain.
+
+\textbf{The decision.} A party that needs discovery still needs a directory; this protocol is
+not one and should not be asked to be. A party that needs to know what an agent claims it may
+do can read the record and needs no directory.
+
+\textbf{What would change it.} A registry whose claim record is signed by the agent, on chain,
+and folded by a verifier without a credential in between would remove the combination claim at
+this layer. Evidence that claim records fill with the same placeholders that registration
+files fill with would be a strong argument against rule 2, and the book states it as the
+observation that matters most in Chapter 20.
+
+\textbf{The limit.} This chapter measures what has been measured. The two studies are of
+different chains and dates, and neither measured a claim record of the kind rule 3 requires,
+because none was there to measure.
+\end{decisionbox}

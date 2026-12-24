@@ -1,0 +1,119 @@
+\chapter{What would change it}
+\label{ch:20}
+\chapterlead{The last chapter lists the fronts that are still open and the observations that
+would overturn this book's verdict, each tied to the source that would settle it. A reader who
+wants to refute the book should start here.}
+
+\section{Six fronts, in the order of their weight}
+\idx{open questions}\idx{verdict}
+The verdict of Chapter 19 rests on five separable claims and one wager. Each can be moved by
+an observation, and the observations are of six kinds.
+
+\subsection{The chain}
+The whole of rule 2 is assumed by the reference record, which is a file of lines. A deployment
+on a real chain would settle the engineering objections: whether a position can be bound to
+something a reorganisation cannot move, whether a fold per check is affordable, and whether
+the fee regime keeps a write at cents \src{32}\src{33}. The book's addition to the schema
+--- a block digest beside the position --- is the first thing such a deployment would test
+\src{45}.
+
+\subsection{The second implementation}
+The canonical form and the fold were described in a specification of a few pages and
+implemented once \src{45}\src{46}. A reader who writes a second implementation from the
+specification alone will discover what the specification left implicit, and the first place
+it will discover it is the canonical form: whether a body is ordered, how a missing optional
+field is written, and how an integer is encoded. The book would count a divergence found this
+way as a correction, not as a defeat.
+
+\subsection{The abandonment rate}
+Mortality is the rule readers resist most, and the only evidence that would settle whether it
+is tolerable is a record of a real population over time. The proxy the survey has is a
+registry of ten thousand identities with 67 service records and 51.4 per cent of them in ten
+wallets \src{4}; a comparable measure on a claim record, two years on, would be the first
+real data on the question.
+
+\subsection{The privacy question}
+The record has no deletion by design, and the advice to deployers is to keep personal data off
+chains altogether \src{44}. A proof of a claim held privately --- a way to show a verifier that
+a claim is in the record without publishing it --- would remove the greater part of the
+regulator's case without touching a rule. No such proof is in this specification, and the book
+would treat its arrival as a correction to Chapter 9 rather than a refutation of the protocol.
+
+\subsection{The standards bodies}
+Four bodies were working in this space at the survey date: a W3C community group whose scope
+is a DID method, a credential format and profiles for the tool protocols \src{41}; an IETF
+draft \src{42}; an OpenID working group on agent auth \src{35}; and a national standard in
+drafting whose drafters include a large exchange \src{5}. If any of them publishes a
+specification that makes the claims the object a stranger folds, the combination claim of
+Chapter 2 is gone. If any of them publishes a design that makes an agent's own record the
+source of its authorised reach, the departure of rule 5 is gone too.
+
+\subsection{The wager}
+And the wager. A deployment in which unsponsored agents act on each other's claims, and third
+parties accept or refuse them, would be the start of an answer. A study of such a deployment
+would be the answer. At the facts date no such record existed \src{4}\src{24}.
+
+The six fronts were chosen by a rule that a reader can apply to their own list: an observation belongs on it only if the book would have to change a chapter when it arrived, and only if a source exists that could produce it. A rumour from a standards body is not a front; a published method is. An opinion about recovery is not a front; a measured abandonment rate is. The rule is also why the list is short. Several things a reader might expect --- whether agents will be widely deployed at all, whether regulation will intervene, whether the price of a chain falls --- fail the second test, because nothing on the facts date can settle them.
+
+\section{What a second edition should check}
+\idx{second edition}\idx{dated figures}
+A book that dates its claims owes its next edition a list of dates to re-check. These are
+them, with the source that carries each one.
+
+\begin{enumerate}
+\item The valid registration rate across the three chains, and the coordinated-reviewer
+percentages, measured again over a longer period \src{24}.
+\item The mainnet counts: identities, service records, wallets holding the largest share
+\src{4}.
+\item Whether the W3C community group has produced a method or a credential format, and what
+it made of revocation and lifecycle \src{41}.
+\item Whether the OpenID working group has defined what a legal-person principal means in a
+credential, and how it is bound \src{35}.
+\item Whether KERI's specification has kept its recovery devices, or removed them; and what
+its witnesses have become in deployments \src{7}\src{25}.
+\item The gas price, dated: 0.080 gwei on 24 December 2026, a 2026 average of 0.29 reported in
+October, and an ecosystem note of 0.15 in May \src{32}\src{33}\src{34}.
+\item The national standard, now in drafting: its requirements document will say whether the
+chain keeps the claims \src{5}.
+\item The registry landscape's account of the converged stack, and whether a six primitive
+has appeared \src{31}.
+\end{enumerate}
+
+\section{How to check this book against its ledger}
+\idx{ledger}\idx{checkability}
+Every figure in this book belongs to a row of the source ledger, and the row carries the
+identifier the figure was checked under. A reader who wants to verify a statement should take
+the number beside it, find the row in Appendix A, and read the source: the ledger is the
+book's only source of truth, and the prose was written from it rather than the other way
+round.
+
+Three habits will shorten the work. A statement about the field is dated in the sentence or
+in the source; a statement about another's study is reported as recorded, and the two studies
+are never added together; and a statement of absence is in the form \emph{no earlier
+specification was found}, with the survey date attached. Where a sentence in this book has a
+number in it, the number came from a row.
+
+A reader who wants to close a front does not need the author's permission or cooperation. The specification, the implementation and the demonstration are in one repository under the Apache License 2.0, and the ledger is a file in it \src{45}. A second implementation is a pull request; a chain deployment is a pull request with an address in it; an abandonment study needs a record to study and the format is published \src{46}. The only front a reader cannot close alone is the wager, and the book would be glad to be told it had been closed.
+
+\begin{findingbox}[Open at the facts date]
+Six fronts and eight dates to re-check. None of them can be closed by argument, which is why
+this book closes with observations rather than with a conclusion: a chain deployment, a second
+implementation, an abandonment rate, a private proof, a standards document and the wager
+itself \src{4}\src{7}\src{24}\src{35}\src{41}\src{45}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The book's verdict is a snapshot with an indexed list of things that
+would change it. A reader who disagrees has a table to disagree with.
+
+\textbf{The decision.} A reader who wants to test the book should pick the front that matters
+to them and close it: a second implementation takes a week, a chain deployment a month, and an
+abandonment rate a couple of years. Each would rewrite a chapter.
+
+\textbf{What would change it.} Anything in the six fronts above. The one that would change the
+verdict most is the wager: a deployment that failed it would make this a book about a
+plausible idea that did not work, which is also a useful book and not this one.
+
+\textbf{The limit.} The list is not exhaustive. The strongest objection to this book is one
+its author did not think of, and the ledger is the place to look for it.
+\end{decisionbox}

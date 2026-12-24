@@ -1,0 +1,145 @@
+\chapter{No sponsor}
+\label{ch:08}
+\chapterlead{The first departure. The consensus of late 2026 binds each agent to a human
+sponsor and to a legal person behind it. This chapter states what sponsorship supplies, what
+removing it changes, and the argument for removing it --- which is that an accountable record
+can name a principal without an issuer standing in front of it.}
+
+\section{The consensus, in its own words}
+\idx{sponsor}\idx{IDSync}\idx{AAuth}
+The landscape report of August 2026 describes a three-layer stack and five primitives that
+have converged \src{31}: an agent registry, a human sponsor bound to each agent, short-lived
+scoped credentials, enforcement at the layer where the tools are reached, and runtime rather
+than login-time authorisation. The OpenID Foundation's Agent Auth working group, announced on
+24 November 2026, writes the same idea into its scope: an agent proves whom it acts for and
+which legal person is the principal \src{35}. The W3C community group on agent identity
+registry protocols frames its work the same way, an agent presents credentials that bind it
+to its controlling organisation \src{41}. An enterprise directory issues agent identities to
+its tenants and governs them \src{36}; workload identity attests a process to a platform
+\src{37}; and the tool protocol's authorisation flow names a resource server and an
+authorisation server as the two parties \src{19}.
+
+Five families, one sentence between them: an agent is something a person or a firm stands
+behind. The sponsor is not a formality. It is where the discovery of authority starts, where
+the liability sits, and where the ability to withdraw an identity lives.
+
+\section{What sponsorship supplies}
+\idx{accountability}\idx{liability}\idx{recovery}
+It is easier to argue about a rule after listing what the rule replaces. Sponsorship supplies
+six things:
+
+\begin{enumerate}
+\item \emph{Authority known in advance.} A verifier that trusts the sponsor does not have to
+understand the agent; it has to know the sponsor. The organisation that issues the credential
+is the unit of trust, and there are far fewer of them than there are agents.
+\item \emph{A party to hold to account.} When an agent damages something, sponsorship names
+who answers for it. The question ``which legal person is the principal'' is not a philosophical
+one; it is the question an action is brought against \src{35}.
+\item \emph{Recovery.} If the key is lost, the sponsor re-issues. The identity survives its
+key because its authority is delegated rather than inherent.
+\item \emph{Onboarding.} A sponsor knows its own staff, its own vendors, its own paperwork; it
+can vouch for an agent because it did the checks already.
+\item \emph{Privacy.} The sponsor holds what the record need not: a claim can be about an agent
+whose operator is known to the sponsor and unknowable to the public.
+\item \emph{A withdrawal.} An administrator can revoke a credential, which makes the token a
+better object than a record for the purpose of turning something off.
+\end{enumerate}
+
+The protocol gives up all six, and it is worth being exact about what it keeps. It keeps the
+ability to name a principal --- in a claim. An assignment in the record can name the party
+that made it, and that party can itself be an agent with a record of its own. The hub of the
+2026 design is a sponsor with a certificate; the hub here is a claim with a signature.
+
+\section{What removing the sponsor changes}
+\idx{principal}\idx{liability}
+A verifier that has no sponsor has to do more work, and the book does not pretend otherwise.
+It has to find the record, fold it to a position, and apply four legs --- which is what a
+live check is --- and it has to decide, itself, whether the record it folded belongs to an
+agent it is willing to deal with. The sponsor used to answer that last question by existing.
+
+Three changes follow, and each is a real cost. The first is that the question \emph{who is
+the principal} now has an answer only if somebody wrote it down. An agent that has never
+filed a claim naming its operator is an agent whose operator is unknown, and a party that
+needs to know has no directory to ask. The protocol's answer is to make that a reason to read
+the record rather than a reason to refuse the protocol: an agent that wants to be dealt with
+will name its principal in a claim, and an agent that will not has told a verifier something
+by not doing so.
+
+The second is that liability attaches to whoever holds the key. That is a clear answer, and it
+is sometimes the wrong answer: the key may be held by a process on a machine run by nobody in
+particular, and a claim that names a firm is evidence only that the firm wrote a claim. The
+consensus design puts a sponsor in the chain so that the sponsor can be sued. The protocol puts
+a claim in the record so that a firm can be named, and a firm that is named but not accountable
+is a gap the record does not close.
+
+The third is that there is no way to turn an identity off except by using the key. That
+sounds like a small difference until a customer's agent is stolen: with a sponsor, the sponsor
+revokes; without one, the holder rotates to a successor the thief cannot name (rule 4) and the
+thief's claims, which the record still holds, stand as the key made them. Rule 3 means they
+stay there. Chapter 10 takes this further, because it is the part of the design that readers
+resist most.
+
+\section{The argument for removing it}
+\idx{accountability}\idx{open source}
+Four arguments, in the order of their strength.
+
+The first is that a sponsor is a gatekeeper, and a gatekeeper is a point where a name can be
+refused. That is the same argument that made a self-certifying identifier attractive in the
+first place \src{1}\src{2}. An agent that must be issued an identity by an authority cannot
+be \emph{without} that authority, and the field's own history shows how quickly a permissive
+registry becomes an operated one: three of the registries the survey read are operated by a
+body that also sets the rules for who may register \src{5}\src{6}.
+
+The second is that a single sponsor is a poor model for an agent that acts for several
+principals. A procurement agent negotiating on behalf of a buyer with a broker and a carrier
+acts in one operation for three parties; the credential model either names one principal or
+multiplies credentials. A claim can name the assignment, and the assignment can name the
+delegator, and the delegation can chain --- which is what the capability families already do
+with tokens \src{9}\src{10} and what this protocol does with claims. The sponsor-bound format
+has to be extended to reach the same ground; the claim format is there.
+
+The third is that a sponsor cannot attest to what it does not know, and the things a verifier
+wants to know are increasingly about the agent's history rather than its parentage. Did it do
+what it claimed, for whom, with what result, and is the claim it is making today consistent
+with the claims it made last month? That is a question about a record. The sponsor answers a
+different question --- whose is this --- well, and the record answers this one well, and the
+protocol's choice is to make the record the authority.
+
+The fourth is the argument the survey turned up in its own words. The protocol's wager is that
+the sponsor and the private record are two halves of one substitute for trust, and that a
+sufficiently public, agent-authored history can carry the accountability that sponsorship now
+supplies. Nobody has tested that at the scale the on-chain records now permit \src{4}\src{24}.
+The book's claim is not that the wager is won. It is that the wager is worth making, and that
+it can be implemented in five rules and a few hundred lines of code.
+
+\begin{findingbox}[Observed: what is borrowed and what is chosen]
+The identifier is borrowed from the self-sovereign tradition, the key history and the
+pre-committed rotation from KERI, the capability semantics from the token families, and the
+public register from a field that runs three of them at scale \src{1}\src{3}\src{7}\src{9}.
+What is chosen is the absence of a sponsor: delegation optional and a claim, never a
+precondition. The choice is an argument about gatekeepers, about multi-principal agents, about
+what a verifier wants from a record, and about a wager nobody has yet tested at scale
+\src{31}\src{35}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} Removing the sponsor removes six things a verifier could rely on and
+replaces them with one: a claim, authored by a key, that a stranger can read. That is a real
+trade, not a simplification, and it makes liability a matter of what was written rather than
+of who issued.
+
+\textbf{The decision.} An organisation that needs an accountable party, a recovery path and an
+administrator who can revoke should keep a sponsor and use the consensus stack. An organisation
+that needs an identity that no registry can refuse, and can live with custody as the security
+model, can use this protocol and state in its claim which principal it acts for.
+
+\textbf{What would change it.} A deployed design in which a sponsor is optional --- a credential
+that names a principal but does not depend on an issuer for the name to exist --- would meet
+the protocol halfway and weaken this chapter's argument. Evidence from a live deployment that
+sponsored agents and unsponsored agents are judged by verifiers to be equally safe would
+remove the reason to prefer either.
+
+\textbf{The limit.} The chapter states the argument for removing a sponsor; it does not show
+that the substitute works. That evidence would be a record of agents acting on each other's
+claims, and at the survey date no such record existed to measure.
+\end{decisionbox}

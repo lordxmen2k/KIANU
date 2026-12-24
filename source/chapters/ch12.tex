@@ -1,0 +1,122 @@
+\chapter{The view at a moment}
+\label{ch:12}
+\chapterlead{The third rule says the view at any past moment is a deterministic reading of the
+history. This chapter says what a view is, how it is folded, why the moment is a position
+rather than a time, and what the difference between two views lets a verifier detect.}
+
+\section{What a view is}
+\idx{view}\idx{fold}
+A view is not a stored object. It is what a reader obtains by folding one agent's entries in
+order up to a position the reader names: the key that is current there, the commitment to its
+successor, the skills, the assignments and the scope that the last claim entry before that
+position carries \src{45}.
+
+Five fields, and a sixth that is the reader's own: the position. The view reports the agent,
+the position, the key, the skills, the assignments, the scope and the commitment; the
+implementation's printer writes them as JSON in sorted order alongside the identifier derived
+from the key \src{46}. Nothing in the view is taken from outside the record, and nothing is
+cached: the same entries at the same position produce the same view in any implementation that
+reads the specification.
+
+\section{Folding, and the chain rule in the same walk}
+\idx{chain rule}\idx{verification}
+Folding is one loop. At each entry of the agent: check the entry's shape --- the nine fields,
+the version, the type, the length of the digest, the forty-eight-character algorithm name, the
+signature over the canonical form and the digest over the entry itself. Then, if the entry is
+a registration, check that it is the agent's first, that the body's key is the signing key and
+that the identity is the hash of that key; take the key and the commitment from it. If it is a
+claim, check that the signature is by the key current at that position, and take the claims.
+If it is a rotation, check that it is signed by the current key, that the statement names this
+agent and is a rotation, that the statement's key is the one being rotated to, that the
+statement's hash equals the commitment carried since the previous key-bearing entry, and that
+the statement's own signature verifies; then take the new key and the new commitment
+\src{46}.
+
+One thing matters about doing all that inside the fold rather than in a separate pass: a claim
+signed by a key that the rotation superseded cannot be folded at all. The fold is not only the
+reader's way of computing a view; it is the verification. The implementation's tests assert
+both sides: a record with an entry altered in place is refused, and a claim appended with the
+superseded key is refused with the reason that the entry is signed by a key that is not
+current \src{47}.
+
+\section{A position, not a time}
+\idx{position}\idx{timestamp}
+A moment in this protocol is a position in a chain, not a clock reading. The reason is that a
+position is checkable and a time is claimed: a chain gives every entry an index and a
+predecessor, and two readers who see the same chain agree about the index; a timestamp is a
+number that an entry's author writes down, and two readers who disagree about the clock
+disagree about the time.
+
+So an operation is read at a \code{seq}, and the \code{seq} is inside the signed statement
+\src{45}. An operation cannot be made at one position and checked at another: the signature
+would not verify. That is what makes the check a statement about this operation at this state
+of the record rather than a statement that the record as a whole supports the action
+somewhere.
+
+There is a cost to the choice, and the chapter states it. A position says nothing about
+\emph{when}: two entries at adjacent positions might be a second apart or a year. A party that
+needs a time needs the chain's own block time or an external attestation, and the protocol
+leaves that outside its rules as it leaves the choice of chain. What the protocol gives in
+exchange is that the check can be repeated exactly, which is the property a checker is for.
+
+\section{Two views, and what their difference detects}
+\idx{difference}\idx{detection}
+If a view is a function of a position, then two views of the same agent at two positions can be
+compared, and the comparison names what changed. The implementation returns, for each field
+that differs, its value before and after \src{46}. In the demonstration, a claim filed at
+position 5 adds a skill, and the fold at position 3 beside the fold at position 5 reports exactly
+that: the skills list before was the one action and after it was the two \src{47}.
+
+That comparison is how a verifier detects a change that a party would rather not mention. Two
+detections matter and they are the two the demonstration makes. An agent that gains a skill has
+gained it in public: the fold at the earlier position still reads the earlier claim, and the
+fold at the later position reads the new one, and a reader who holds both sees the gain without
+being told. An agent that narrows its scope has narrowed it in public, and the same comparison
+names the narrowing. Neither event needs a notice, a notification or a trusted party: the
+record is the notice.
+
+\begin{findingbox}[Observed: what a view lets a stranger do]
+Given the chain, a stranger can compute an agent's key, skills, assignments and scope at any
+position, without asking the agent, and can compute the difference between any two positions
+\src{45}\src{46}. The two detections the demonstration relies on --- a skill gained, a scope
+narrowed --- are consequences of this one property, not special features of the
+implementation \src{47}.
+\end{findingbox}
+
+\section{What a view does not say}
+\idx{limit}
+The view is a statement of what the record says. It does not say whether the claims are true,
+whether the agent did what it claimed, or whether anybody has checked. Those are the questions
+rule 5 refuses to record: there are no receipts, and so no view of work done exists in the
+protocol. A reader who needs one needs another record with its own authority, and the honest
+place to keep that record is where a verifier can see it is a different system from this one.
+
+A view is also not a statement that the agent is alive. A key that has not signed for a year
+is a key that may be lost, which is the whole subject of Chapter 10. The record can express a
+key, a rotation and a silence; it cannot express a death, and it does not try.
+
+\begin{caveatbox}[Bound: a difference of views is evidence of change, not of intent]
+A comparison of two views shows that a skill was added or a scope removed between two
+positions. It does not show why, or by whose hand beyond the key that signed it, or whether
+the change was a correction or a concession. The record's authority is over what was
+written; the interpretation is the reading party's, and the protocol does not supply one.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} A view is computed, not stored, and the moment it is computed for is
+a position in the chain rather than a time. Folding the entries is also the verification: a
+claim signed by a superseded key never reaches a view.
+
+\textbf{The decision.} A verifier should name the position it read and keep the answer with
+it. An operation without a position is not this protocol's operation, and a view without one
+is not this protocol's view.
+
+\textbf{What would change it.} A chain whose block time were part of the entry's own canonical
+form would make the position and the time one thing and remove the need for a second source of
+dates. A design in which claims were differences would make a view a fold over the whole chain
+and a narrowing harder to see.
+
+\textbf{The limit.} This chapter is about computation over the record. Whether the view
+supports an operation is the next chapter's four legs, and whether it supports the operation
+in the demonstration is Chapter 14's transcript.
+\end{decisionbox}

@@ -1,0 +1,42 @@
+\documentclass[10pt,twoside,openany]{book}
+\input{preamble.tex}
+\begin{document}
+
+% =====================================================================
+%  Front cover: page 1 of the book, full bleed, no folio
+% =====================================================================
+\setcounter{page}{1}
+\fullbleed{../figures/cover_front.pdf}
+\thispagestyle{empty}
+\null
+\newpage
+\ClearShipoutPictureBG
+
+% =====================================================================
+%  Front matter: roman folios from i on the half-title
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{frontmatter.tex}
+
+% =====================================================================
+%  Main matter: arabic folios from 1
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\makeatletter\@mainmattertrue\makeatother
+\input{body.tex}
+
+\backmatter
+\input{backmatter.tex}
+
+% =====================================================================
+%  Back cover: final page of the book, full bleed, no folio
+% =====================================================================
+\clearpage
+\fullbleed{../figures/cover_back.pdf}
+\thispagestyle{empty}
+\null
+\ClearShipoutPictureBG
+
+\end{document}

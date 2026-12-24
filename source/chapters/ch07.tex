@@ -1,0 +1,143 @@
+\chapter{The capability token and the live check}
+\label{ch:07}
+\chapterlead{The fifth rule replaces an object every other design in the field carries: the
+token that proves an agent may act. This chapter reads the families that issue those tokens,
+states what a token gives and what it costs, and then sets out the four-legged check this
+protocol uses instead and the seam it leaves.}
+
+\section{The families that issue authority}
+\idx{capability token}\idx{UCAN}\idx{OAuth}
+An agent acting for somebody else needs to show that it may. Five families in the field
+answer that question, and they agree about more than they disagree.
+
+The first is the capability chain. A signed object names a set of abilities over a resource;
+its holder can pass a narrower one to another party; attenuation is a signature, and
+revocation is a notice from the issuer \src{9}\src{18}. The second is the OAuth family, and
+its agent form is now written into the tool protocol: the resource server asks an
+authorisation server, the agent presents a token, and the scope is a string the server
+understood when it granted it \src{19}. The third is brokering: an assertion that one party's
+authority may be exercised by another, carried as a grant so that a resource server need not
+know who the original principal was \src{10}. The fourth is the runtime decision point: a
+policy decision made per request by a separate component, in the open fashion of the authorisation
+API work \src{20}, or a single scoped permission granted by a wallet \src{21}. The fifth is the
+invocation-bound token, which fuses identity, attenuated authorisation and provenance into one
+object that is valid for one call \src{22}. Around all five stands the enterprise vocabulary of
+a passport and a mandate \src{23}, and the stack the landscape report describes: workload
+identity, delegated access through an authorisation server, brokering between them, and
+enforcement where the tools are reached \src{31}.
+
+What the survey did not find in any of them is a check that derives its answer from an
+agent-authored public claim record. Each family has a different something that carries the
+authority: a token, a chain, an assertion, a decision, a permission. In each case the
+authority is held by an issuer and travels; the record of what an agent is assigned is not
+where the check starts \src{9}\src{10}\src{19}\src{20}\src{22}.
+
+\section{What a token gives, and what it costs}
+\idx{token}\idx{revocation}\idx{status list}
+A token is a bearer object, and the bearer-object design has four virtues that the protocol
+gives up. It is portable: the holder can present it anywhere a verifier for the issuer's keys
+exists. It is offline-verifiable: a verifier can check a signature without a network call. It
+is scoped: the token says what it allows. And it is withdrawable in one place, by a status
+list or a short expiry, which is why the ecosystem's answer to the revocation problem is to
+issue tokens that die young \src{31}.
+
+Those virtues have prices, and the survey's record names them. Portable tokens leak: a
+credential presented to many verifiers is a linkable identifier, which is why the
+status-list work is explicitly privacy-preserving and why the European advice is to keep
+personal data off chains altogether \src{17}\src{44}. Short expiry pushes the problem of
+deciding who may act into a refresh path that has to be online. And a token's authority is
+the issuer's, so a verifier that accepts a token from an issuer has accepted that issuer's
+policy without reading it: the five-primitive stack is a description of who decides
+\src{31}.
+
+\section{The check this protocol uses instead}
+\idx{live check}\idx{scope}
+The fifth rule replaces the token with a question asked of the record. An operation is an
+actor, an action, a resource, an optional delegator, the position in the record it is made
+under, and a signature by the actor's key. The check asks four questions, and each has one
+reason code for failure \src{45}:
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.150\textwidth}Y P{0.315\textwidth}@{}}
+\toprule
+\textbf{Leg} & \textbf{Question} & \textbf{Reason on failure} \\
+\midrule
+key\_current & is the signing key the key current at that position of the actor's record? &
+\code{key_superseded}, \code{bad_signature} \\
+\addlinespace
+claim\_current & does the actor's claim at that position carry the action? &
+\code{claim_missing} \\
+\addlinespace
+grant\_current & if the operation is delegated, does the delegator's claim at that position
+assign that action over that resource, inside the grant's scope, to this actor? &
+\code{grant_missing}, \code{outside_grant_scope} \\
+\addlinespace
+in\_scope & is the resource covered by the actor's own claimed scope? &
+\code{outside_scope} \\
+\bottomrule
+\end{tabularx}
+\caption{The four legs of the live check and the reason each fails.}
+\label{tab:07-legs}
+\end{table}
+
+Two design decisions in that table carry more weight than they look. The first is that the
+check reads the record \emph{at a position} rather than at the present. An operation is made
+under a state of the record, and a verifier that does not say which state it read has not
+made a check that can be re-examined. The position is part of the operation's signed
+statement, so an operation cannot be moved to a later state where a grant happens to exist.
+
+The second is that both the grant's scope and the actor's own scope bind. A delegator may not
+widen what the actor claims for itself, and an actor may not act outside what it says it
+does. The implementation's tests make the distinction visible: a claim that drops a grant
+fails at \code{grant_missing}, and a claim that keeps the grant while narrowing the actor's own
+scope fails at \code{outside_scope} \src{47}. This is where the protocol's wager gets its
+teeth: an agent that has narrowed what it says it does has narrowed what it can do, in public,
+for everyone who folds the record.
+
+\section{What no receipt buys, and what it can no longer prove}
+\idx{receipt}\idx{enforcement}
+The last clause of the fifth rule is a refusal: no receipts of work done, and no enforcement
+engine. Both refusals are answers to the same question, which is what a check is for.
+
+A check without receipts leaves no evidence that an operation happened. If a party needs to
+prove that work was done --- for a regulator, a customer, a court --- it needs a second system
+whose record is not this one. The protocol's position is that the second system should say so
+rather than hiding inside a token that pretends to be both a permission and a proof. The seam
+is stated in the specification: it defines what a verifier computes, not what a party must do
+with the answer \src{45}.
+
+A check without an enforcement engine leaves the decision with the party that read the record.
+A verifier that has computed a refusal and proceeds has not broken the protocol, because the
+protocol has no mechanism to review the decision. That is a weaker guarantee than an
+enforcement point, and the book does not claim otherwise: a deployment that needs enforcement
+needs an enforcement layer, and the honest question is whether a layer that acts on a
+recomputable public record is easier to audit than one that acts on an opaque token. The book
+thinks it is, and Part V gives the reader the material to disagree.
+
+\begin{caveatbox}[Bound: the check is only as strong as the record it reads]
+A live check reads the record at a position. If the record is wrong --- a claim written by a
+thief holding the key before a rotation, a chain reorganised so that the position a verifier
+read no longer exists --- the check is wrong with it. Pre-commitment limits what a thief can
+do; it does not limit what a dishonest chain can do. That dependency is the price of rule 2,
+and it is stated in Chapter 9 rather than here.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The protocol replaces a bearer token with a question asked of a
+public record at a stated position. It gains a check any party can recompute and loses the
+portability, offline verification and single-place withdrawal that tokens supply.
+
+\textbf{The decision.} A party that needs to verify an agent it has never met should read the
+record and apply the four legs; a party that needs an offline token for a disconnected network
+should not use this protocol, and the specification says so by having no such object.
+
+\textbf{What would change it.} A capable record that a verifier could fold without a network
+call --- for instance a signed snapshot of the record at a position --- would remove most of
+the cost of the live check while keeping the recomputable record. A demonstration that a token
+issuer's policy can be read by a verifier as easily as this record's can would remove the
+advantage the protocol claims for auditability.
+
+\textbf{The limit.} The four legs define a permission, not a proof and not an enforcement.
+What a deployment builds on top is its own, and the seam is where a careless one will drift.
+\end{decisionbox}

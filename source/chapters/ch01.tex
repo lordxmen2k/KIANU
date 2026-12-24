@@ -1,0 +1,162 @@
+\chapter{Two names, one wager}
+\label{ch:01}
+\chapterlead{This chapter names the two things in play and states the question the book
+answers. It introduces ASAIOVP, the protocol, and KIANU, the project that carries it; it sets
+out the wager the protocol makes; and it says in advance what the book will not claim.}
+
+\section{Two names}
+\idx{KIANU}\idx{ASAIOVP}
+Two names are in play and they belong to different things. \emph{ASAIOVP} is the protocol:
+the Agent Securely Accessible Identity and Operational Verification Protocol. \emph{KIANU} is
+the project tag, the name of the repository and the name on this book. The protocol name
+exists to be cited; the tag exists to be said. A survey of the naming on 24 December 2026
+returned no prior use of the expansion string for a protocol, and no agent-identity or
+protocol use of KIANU: the hits were a personal name, a company called KIANU Solutions
+Limited, a strategy platform at kianu.ai, and a few repository usernames.
+
+An earlier tag was abandoned for a reason worth recording, because it is the kind of thing
+that happens to a protocol the moment it becomes visible. The name being considered, CERTUS,
+was already in use in the same neighbourhood: a browser runtime for agents under that name,
+created on 19 December 2026, and an unrelated repository by the same name \src{48}. Nobody
+owns the word, and that is not the point. The point is that a protocol whose whole claim is
+that an agent should be able to hold its own name in the open ought to be able to hold its
+own without colliding. Hence KIANU.
+
+\section{The object}
+\idx{protocol design}\idx{agent identity}
+An agent, in the sense this book uses the word, is a piece of software that acts on behalf of
+someone in more than one place, at more than one time, and is identified by other parties
+before it is allowed to act. The 2026 landscape is full of them and full of ways to name
+them. What ASAIOVP says about an agent can be put in five sentences, and Chapter 3 states them in
+their final wording:
+
+\begin{enumerate}
+\item the agent generates its own key, and that key is the root of its identity, with no
+registrar and no mandatory sponsor;
+\item the agent's record sits in clear on one named public chain;
+\item every change to the record is an entry, so the view of the agent at any past moment is
+a deterministic reading of its history;
+\item rotation is pre-committed, and losing the key ends the identity rather than setting off
+a recovery;
+\item operational verification is the live check at the moment of an operation --- is the key
+current, does the claim carry the action, does the grant assign it, does the resource fall
+inside the scope --- with no receipts of work done and no enforcement engine.
+\end{enumerate}
+
+The design was settled before this book was written, by a set of decisions recorded with the
+repository. Agent-owned keys with optional delegation. Register and claims in clear. Every
+change an entry. Pre-signed rotation only. Reach as identity plus what it is authorised to
+do, checked at the moment of an operation. The book's job is not to persuade a reader of the
+rules but to state them, read what they inherit, and put the strongest case against them
+where a reader can see it.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.20\textwidth}Y@{}}
+\toprule
+\textbf{Name} & \textbf{What it names} \\
+\midrule
+ASAIOVP & The protocol: five rules, one entry format, one live check, one view at a moment. \\
+KIANU & The project: this book, the specification and the reference implementation in one
+repository, released under the Apache License 2.0. \\
+KIANU identity & A hash of a compressed secp256k1 public key, written \code{ki1:} followed by
+forty hexadecimal characters. \\
+the record & The append-only chain of entries about an agent; in the demonstration one named
+chain, \code{kianu-reference}. \\
+the view & What the record says about an agent at a stated position, folded from the entries
+and never stored. \\
+\bottomrule
+\end{tabularx}
+\caption{The three words a reader needs on the first page.}
+\label{tab:01-names}
+\end{table}
+
+\section{The wager}
+\idx{sponsorship}\idx{accountability}
+The consensus of late 2026, as its own landscape report describes it, is a three-layer stack:
+workload identity for the agent, delegated access through an authorisation server, and
+brokered assertion between parties. Its five converged primitives are an agent registry, a
+human sponsor bound to each agent, short-lived scoped credentials, enforcement at the layer
+where the tools are reached, and runtime rather than login-time authorisation \src{31}. The
+OpenID Foundation's Agent Auth working group, announced on 24 November 2026, puts into its
+scope that an agent proves whom it acts for and which legal person is the principal \src{35}.
+The W3C community group on agent identity registry protocols frames its work the same way: an
+agent presents credentials that bind it to its controlling organisation \src{41}.
+
+ASAIOVP belongs to the other camp, in its most demanding form. It is not alone there: drafts
+propose agents that own themselves through token-bound accounts \src{11}, short-lived
+self-managed identities verified at interaction time \src{26}, and a literature has grown
+around agents that hold their own keys and wallet \src{40}\src{38}. What this protocol adds
+to that camp is two choices that are cheap to state and expensive to make:
+
+\begin{quote}
+\emph{No sponsor} --- delegation is optional, and the identity stands without one; and
+\emph{nothing hidden} --- the record is in clear on one named public chain, for anyone to read.
+\end{quote}
+
+Both are arguments rather than mechanisms, and the argument is this. A sponsor and a private
+record are two halves of one substitute for trust: the sponsor supplies accountability, and
+the private record keeps accountability from becoming exposure. ASAIOVP wagers that a
+sufficiently public, agent-authored history can carry the accountability that sponsorship now
+supplies, and that the exposure can be bounded by what is written rather than by who is
+first asked. That wager is arguable, and nobody has tested it at the scale the on-chain
+records now permit \src{4}\src{24}. The book's strongest contribution is the argument for it,
+against the consensus it contradicts, with the record it produces.
+
+\section{What the book will not claim}
+\idx{novelty claim}\idx{survey date}
+Novelty in this field is claimed at three grades: a new mechanism; a new combination of known
+mechanisms under rules stated together for the first time; and priority in deployment or
+standardisation. The survey behind this book supports the second grade and contradicts the
+third, and a book that does not say which grade it is claiming will make the third by
+implication and lose the argument with a reader who knows the registry.
+
+The claim, in the form this book uses it, carries its date:
+
+\begin{findingbox}[The claim and its date]
+No earlier specification was found to combine these five rules, in a survey of 24 December
+2026, over the sources listed in the ledger. A first agent identity protocol is not claimed;
+a first on-chain agent registry is not claimed; a first use of pre-rotation for agents is not
+claimed. The novelty is a combination, a constitution for parts that already exist, and two
+choices that are arguments rather than mechanisms \src{3}\src{7}\src{31}.
+\end{findingbox}
+
+That sentence is the book's only novelty claim, and every part of it is checkable. The
+registry is not new: a draft Ethereum standard for trustless agents reached its first ten
+thousand identities on mainnet before April 2026, with 51.4 per cent of them held by ten
+wallets \src{4}. The self-sovereign identifier is not new: DID Core has been a Recommendation
+since July 2022 \src{1}. Pre-rotation is not new: the KERI specification calls its own scheme
+a novel key pre-rotation scheme and presents it as the repair of PKI's rotation problem
+\src{7}. Append-only public logs are not new: Certificate Transparency has used them for
+certificate records since 2013 \src{16}. Capability authorisation checked at the moment of
+use is not new: it is UCAN, the OAuth and MCP work, and the runtime decision point
+\src{9}\src{19}\src{20}.
+
+\section{The road map}
+\idx{structure}
+Part II reads what the protocol inherits, one lineage at a time. Part III reads the three
+rules that carry the argument: no sponsor, nothing hidden, and mortality. Part IV reads the
+record as a machine and then as a transcript: the entry, the view, the live check, and the
+demonstration of two entities. Part V states the case against from the three seats that make
+it best: the sponsor's, the regulator's and the engineer's. Part VI states the verdict at the
+facts date and the observations that would overturn it.
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The protocol is a position in an argument the field is having, not
+an empty space in the market. Its two sharp rules are policy choices with costs, and its
+novelty is a combination claimed on a date.
+
+\textbf{The decision.} A reader evaluating ASAIOVP should test the wager, not the existence
+of its parts. The question is not whether the registry, the key log or the capability token
+already exist --- they do --- but whether an agent-authored public record can carry
+accountability without a sponsor. A reader who rejects the wager rejects the protocol; a
+reader who accepts it has to answer Part V.
+
+\textbf{What would change it.} A design that already combines the five rules and was
+published before 24 December 2026 would remove the combination claim. A deployment that tried
+the wager at scale and failed, or a study of one, would move the argument.
+
+\textbf{The limit.} This chapter states the wager and the grade of the claim; it does not
+establish that the wager holds. That is the book's whole question, and it is not answered in
+the first chapter.
+\end{decisionbox}

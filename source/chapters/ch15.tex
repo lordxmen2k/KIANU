@@ -1,0 +1,149 @@
+\chapter{Reading the transcript}
+\label{ch:15}
+\chapterlead{The transcript is short and it is the whole of the evidence this book produces.
+This chapter reads it as evidence: what each step exercises, what the same scenario would
+look like under the consensus stack, what the run cannot show, and what a reader should carry
+away from it.}
+
+\section{What each step exercises}
+\idx{transcript}\idx{evidence}
+Read as a table, the transcript maps one line to one rule, and the mapping is how a reader can
+tell an implementation that does the protocol from one that merely prints a verdict.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.07\textwidth}P{0.12\textwidth}Y@{}}
+\toprule
+\textbf{step} & \textbf{rule} & \textbf{what the step shows} \\
+\midrule
+1 & 1, 4 & two agents exist on their own keys; each commits, before it needs it, to a successor \\
+2 & 2, 3 & each files a claim in clear: a skill, a scope, in its own chain \\
+3 & 3, 5 & an assignment written as a full statement by the delegator, not by the delegatee \\
+4 & 5 & the delegated operation passes all four legs at the position it is made under \\
+5 & 3, 5 & a skill gained is visible to a verifier folding two positions, with no notice \\
+6 & 3, 5 & two narrowings fail at two different legs, grant and scope \\
+7 & 4 & the pre-committed successor is published; the superseded key is refused \\
+8 & 3 & an altered entry and a superseded appender are refused by the record itself \\
+\bottomrule
+\end{tabularx}
+\caption{The eight steps of the demonstration, by rule.}
+\label{tab:15-steps}
+\end{table}
+
+One line in that table deserves a second reading: step 3. The assignment is written by the
+party that has the authority to write it --- the delegator --- in the delegator's own chain,
+with the scope it will accept. That is the difference between a claim record and a delegation
+token. A token is an object the delegatee holds and can lose or present; an assignment is a
+statement the delegator can replace, and replacing it changes what a verifier will find the
+next time it folds the delegator's record. In the transcript, replacing it is op2's failure.
+
+\section{What the same scenario would look like under the consensus stack}
+\idx{sponsor}\idx{token}
+A fair reading of the demonstration owes the reader the same scenario in the form the field is
+building. In the consensus stack the two agents have identities issued to them by their
+organisations; each carries a short-lived token issued by an authorisation server; the
+delegation is a scoped grant from Kestrel's server to Orinoco's agent; and the check is made
+where the tools are reached \src{31}\src{19}.
+
+Most of the scenario would be shorter. The delegated operation would take one issuance and
+one call back, and no public record switching hands. The revocation path would be better: a
+status list can withdraw a permission in a vector and a verifier can check it in one step
+\src{17}. Recovery would exist: the sponsor re-issues \src{36}.
+
+Three things would not happen at all, and they are the things the demonstration is for. The
+gain of a skill would not be checkable by a verifier that was not told: a token is issued and
+expires, and there is no earlier token for a stranger to read beside this one. The narrowing
+of a scope would not be visible to a client: an issuer's record of what it has granted is
+internal, and the holder's narrowing is a new issuance, not an entry anyone can fold. And the
+assignment would not exist as a public statement the delegator authored: it would be an
+issuance by a third party who had been asked. In the consensus stack, neither of the two
+detections in the transcript can be made by a stranger at all \src{31}\src{45}.
+
+That comparison is the book's clearest form of its argument. The consensus stack is faster,
+withdrawable and recoverable. This protocol is slower, public and mortal, and it is the only
+one of the two where a party who has never met an agent can read whether it said it could do
+something last month and whether it still says so today.
+
+\begin{findingbox}[Observed: the comparison in one paragraph]
+The token stack wins on issuance, withdrawal and recovery. The claim record wins on the two
+detections the demonstration makes: a skill gained and a scope narrowed, each visible to a
+stranger who reads the record at two positions, with nobody notifying anyone. That is the
+whole of the trade, and a reader can evaluate it without accepting any of the book's
+vocabulary \src{31}\src{45}\src{47}.
+\end{findingbox}
+
+\section{What the demonstration does not show}
+\idx{limit}\idx{scale}
+Five things, and the chapter lists all five.
+
+The chain is a file of lines. There is no block, no fee, no finality and no reorganisation.
+Every statement the protocol makes about a named public chain is therefore assumed in the
+demonstration rather than exercised by it, including the two the book treats as the price of
+rule 2: a fee regime that moves \src{32}, and a validator set whose upgrade decisions the
+record inherits.
+
+The keys are on one machine, in one file. The pending successor is stored beside the current
+key, so the pre-rotation in the transcript protects against a thief who takes one key and not
+the file. Chapter 6 said so; the demonstration cannot show what a custody regime would look
+like in practice, and the transcript should not be cited for it.
+
+The adversary is a test. An entry is altered and a claim is appended by a superseded key; both
+are refused. No party is colluding, no verifier is lying, no network is withholding entries
+and no chain is reorganising them. The protocol's guarantees are stated against those
+adversaries in the specification, and the run exercises none of them.
+
+The scale is nine entries and two agents. The largest registry has ten thousand identities and
+51.4 per cent of them in ten wallets \src{4}; a record of nine entries says nothing about
+what a record looks like at that size, or about what happens when a verifier has to fold a
+chain of thousands of entries per call.
+
+The wager is not tested at all. The demonstration shows that a record can be written and read;
+it cannot show that a party will accept an agent on the strength of it. No record of the kind a
+wager would need exists at the survey date: no deployment in which unsponsored agents act on
+each other's claims and third parties judge them \src{4}\src{24}.
+
+\section{What a reader should carry away}
+\idx{interoperability}
+Three things, and they are portable to any implementation.
+
+First, the schema is the protocol. An implementation that gets the nine fields, the canonical
+form, the snapshot claim and the pre-committed statement right is interoperable with any
+other such implementation, whatever language it is written in and whatever chain it writes to.
+That is why the specification can be short: the hard part is pinned down in a JSON object.
+
+Second, the refusals are the test. A suite that only shows an operation passing cannot tell a
+rule from an accident; the specification's conformance material asserts what the record
+refuses --- an altered entry, a rotation to an uncommitted key, a claim signed by a superseded
+key, an unknown type, an operation outside the grant and an operation outside the claim
+\src{47}.
+
+Third, the demonstration is small enough to argue with. Nine entries, five verdicts and two
+attacks on a record of a few kilobytes can be read in one sitting, which is the property this
+book was after: the protocol should be small enough that a reader can check its claims by
+hand.
+
+\begin{caveatbox}[Bound: the run is not a study]
+The recorded transcript is one run of one program on one machine, printed as it happened. It
+is not a benchmark, a trial, a survey or a security assessment. The identifiers quoted in
+Chapter 14 belong to that run, and a reader who runs the demonstration will get different
+ones \src{47}.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The transcript is evidence for four claims and no more: the five
+rules can be written as a schema; a stranger can fold the record and check an operation; a
+skill gain and a scope narrowing are visible to a stranger from the record alone; and the
+record refuses tampering and a superseded signature.
+
+\textbf{The decision.} A reader who wants to know whether the protocol is implementable now
+has an answer. A reader who wants to know whether it is adoptable does not, and should not
+read this transcript as though it answered that.
+
+\textbf{What would change it.} A run on a real chain would replace the first limit; a second
+implementation from the specification alone would replace the third; a deployment that made a
+third party act on the record would be the beginning of an answer for the fifth.
+
+\textbf{The limit.} Everything in this chapter is about a demonstration with two agents, nine
+entries and one machine. Its value is that it is small enough to be checked, not that it is
+large enough to be representative.
+\end{decisionbox}

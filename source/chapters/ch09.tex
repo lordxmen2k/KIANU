@@ -1,0 +1,139 @@
+\chapter{Nothing hidden}
+\label{ch:09}
+\chapterlead{The second departure. The protocol writes the record in clear on one named chain,
+and the field's privacy work is moving the other way. This chapter states what the record
+holds, what may lawfully be a claim, why transparency is the point, and what a reader who
+lives under a data-protection regime should do about all of it.}
+
+\section{What the record holds}
+\idx{claim record}\idx{entry}
+The record holds four things and nothing else. It holds the key: the compressed public key
+that is current at each position, and the commitment to the key after it. It holds the
+\emph{skills} the agent says it has. It holds the \emph{assignments} the agent has made to
+other agents, each an action, a recipient, a resource and a scope. And it holds the
+\emph{scope} inside which the agent says it acts \src{45}.
+
+What it does not hold is as much of the design as what it does. There are no endpoints:
+where an agent may be reached is a routing question and the protocol does not answer it, which
+is why the survey's registry comparison is a different literature \src{28}. There is no
+reputation, no feedback and no validation registry: those are separate systems in the largest
+existing registry, and removing them is what keeps the record to a single authority --- the
+holder of the key \src{3}. There is no off-chain document the record depends on: the largest
+registry's identities usually resolve to a file at a URI, and this one has no such seam
+\src{3}. And there is no receipt.
+
+The four fields are chosen because each is a statement the agent can be held to. A skill is a
+statement of what it will be asked to do; an assignment is a statement of what it has
+authorised another to do; a scope is a statement of where its own operations will fall. A
+record of four fields is a record that can be folded into a view, and a view is what the live
+check reads \src{46}.
+
+\section{The trend the other way}
+\idx{privacy}\idx{status list}\idx{data protection}
+The field is not being careless about privacy. The credential-status work has moved towards
+revocation that does not reveal who is being checked: a compressed list that lets a verifier
+learn that a credential was revoked without learning which credential was presented, and it
+says so in its own description \src{17}. The advice to European deployers is blunter still:
+keep personal data off chains altogether, because an immutable ledger and a right to erasure
+are not easy to reconcile, and the practical guidance is to write hashes and pointers rather
+than records \src{44}. A reader who knows that literature will open this chapter expecting
+defence, and the book prefers to give the objection first.
+
+The objection is this: a record in clear is a permanent record, and a permanent record cannot
+be corrected, minimised or forgotten. An agent's skill list can identify the person who
+operates it if the skill is a role only one person holds. An assignment can reveal a
+commercial relationship that both parties would have preferred to keep between them. A
+principal named in a claim is a party named, for ever, in a public place, whatever happens to
+the contract. The protocol says nothing about any of this, and a reader might reasonably ask
+whether the silence is a flaw.
+
+\section{What may not be a claim}
+\idx{personal data}\idx{what may be written}
+The silence is a rule, once it is written down, and the rule is narrow enough to use:
+\emph{a field that cannot lawfully be read by anyone, for ever, does not become a claim.} An
+agent that needs to say something about a person, a contract or a document says it about a
+pseudonymous identifier, or about a category, or about a hash, and keeps the mapping to the
+thing itself in a system whose retention rules it can meet.
+
+Applied, the rule produces a short list of habits that the reference demonstration already
+follows. The agent is named by a key hash, not by its operator \src{47}. A consignment is
+named by an identifier that only its parties can resolve --- in the transcript, a string the
+demonstration chose --- and the resource is a pattern over that namespace. A skill is a
+category, not an individual's role. An assignment names an agent, not a person. The record
+knows that two agents have a relationship; it does not know what the goods were.
+
+Those habits do not make a record lawful in every jurisdiction, and the book will not pretend
+they do. What they do is shift the question from \emph{can this design keep a secret} to
+\emph{what does a designer write down}, and the second question has an answer that a deployer
+can act on. Chapter 17 states the legal position from the sources themselves, including the
+advice to keep personal data off chains \src{44}.
+
+\begin{caveatbox}[Bound: permanence is a property, not a side effect]
+The record is in clear because rule 2 says so. Once a claim is written, no rule in the
+protocol removes it: there is no entry type that deletes, and rule 3 makes every position
+readable for ever. A design that needs deletion cannot use this protocol as it stands. A
+reader who needs it should be told so at the start of the evaluation rather than at the end.
+\end{caveatbox}
+
+\section{Why transparency is the point}
+\idx{transparency}\idx{audit}
+If permanence is a cost, the book owes a reason for paying it, and the reason is the same one
+the first rule gives. A record that a stranger cannot read is a record a stranger must
+trust an operator for. If the claim that an agent may do customs work sits in a credential
+issued by a registry, the question \emph{on whose word} has an answer that is not the agent.
+If it sits in the agent's own chain, the question has an answer the agent cannot escape: on
+the word of the key that signed it, at the position it was written.
+
+Three things follow that a private record cannot do. A stranger can check a claim without
+being given access, which removes a negotiation from every verification \src{45}. A narrowing
+is a public event: when an agent's scope shrinks, anyone who has ever folded its record can
+see when and how, and that is a signal no token's expiry carries \src{46}. And a promise is
+dated: the record says what the agent claimed, at which position, and the verifier can hold
+it to exactly that.
+
+\section{The cost, stated plainly}
+\idx{commercial confidence}
+The costs are real and the chapter names all three. The first is commercial confidence: an
+assignment between two agents reveals that the relationship exists, who assigned what to
+whom, and when it narrowed or ended. A firm that treats a supplier list as a secret is right
+to think this record publishes it. The second is a chilling effect on narrowing: an agent that
+knows its skills can be read by competitors will think before dropping one, and a design that
+punishes honesty about a change is a design that gets less honesty. The third is legacy: a
+record outlives an operator, and an identity whose last key stopped signing years ago is a
+record nobody can correct and nobody can delete.
+
+The book's answer to the first is that the record is about agents and not about people: the
+people who operate them never appear in it, and the relationship between two agents is
+visible only to a reader who already has the agents' names. The record is public, not
+searchable: the protocol has no directory (Chapter 5), and a party has to know what to fold.
+The answer to the second is the mirror image of the first: a public narrowing is a guarantee
+that a narrowing happened, and the alternative --- a private narrowing in an issuer's records ---
+leaves a client with nothing to point at. The answer to the third does not exist. The record
+has no deletion, and the book says so in the box above rather than in a footnote.
+
+\begin{findingbox}[Observed: the four fields and their discipline]
+The record holds the key, the skills, the assignments and the scope, and nothing else: no
+endpoints, no reputation, no off-chain document and no receipt. The discipline is one sentence
+--- a field that cannot lawfully be read by anyone, for ever, does not become a claim --- and
+the reference demonstration keeps to it by naming agents by key hash and resources by
+namespace \src{45}\src{46}\src{47}. The cost is permanence, and the protocol has no deletion.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} A record in clear is what makes a claim checkable by a stranger and
+a narrowing visible to a client. It is also a permanent publication, and the protocol offers
+no erasure, no correction and no directory to hide in.
+
+\textbf{The decision.} A deployer working under a data-protection regime should write
+categories, namespaces and hashes, keep personal data out of the record entirely, and treat
+the regulator's advice to keep personal data off chains as a constraint on what may be a claim
+rather than on whether the protocol may be used \src{44}.
+
+\textbf{What would change it.} A way to keep a claim checkable by a stranger without publishing
+it --- a proof of a claim held privately --- would remove most of the cost without touching
+rule 2. A jurisdiction that forbids the publication of the four fields would make this design
+unusable there, and the book would rather say that than argue with it.
+
+\textbf{The limit.} This chapter states the discipline and the cost. It does not give legal
+advice, and Chapter 17 gives the regulator's case at full strength.
+\end{decisionbox}

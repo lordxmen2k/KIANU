@@ -1,0 +1,60 @@
+% =====================================================================
+%  Front cover of KIANU.
+%  Art: figures/cover_front_art.pdf, the watercolour plate drawn by
+%  build/make_art.py (style: watercolour, research/cover_draw.json).
+%  The type is set here in the fonts of the book; nothing is baked in.
+%  All offsets are in cm from the page edge: the trim is 15.24 x 22.86 cm.
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[paperwidth=6in,paperheight=9in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\input{identity.tex}
+
+\definecolor{papyrus}{HTML}{F2E6C9}
+\definecolor{sepia}{HTML}{2A2118}
+\definecolor{lapis}{HTML}{2B4C8C}
+\definecolor{ochre}{HTML}{8A6423}
+
+\setmainfont{IBM Plex Serif}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSerif-Regular, ItalicFont=IBMPlexSerif-Italic,
+  BoldFont=IBMPlexSerif-Bold, BoldItalicFont=IBMPlexSerif-BoldItalic, Ligatures=TeX]
+\newfontfamily\coverdisplay{IBM Plex Serif}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSerif-SemiBold, ItalicFont=IBMPlexSerif-SemiBoldItalic,
+  BoldFont=IBMPlexSerif-Bold, BoldItalicFont=IBMPlexSerif-BoldItalic, Ligatures=TeX]
+\newfontfamily\coverlabel{IBM Plex Sans}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSans-Medium, ItalicFont=IBMPlexSans-MediumItalic, Ligatures=TeX]
+\newfontfamily\covermono{IBM Plex Mono}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexMono-Regular, Ligatures=TeXOff]
+
+\AddToShipoutPictureBG*{\AtPageLowerLeft{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{../figures/cover_front_art.pdf}}}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay, text=sepia]
+  \node[anchor=north,text=lapis] at ($(current page.north)+(0,-2.05)$)
+    {\coverlabel\fontsize{7.2}{8.6}\selectfont\addfontfeatures{LetterSpace=22}TICO INTERNET LLC};
+  \node[anchor=north,text=sepia] at ($(current page.north)+(0,-2.72)$)
+    {\coverdisplay\fontsize{48}{52}\selectfont\addfontfeatures{LetterSpace=10}\bookTitle};
+  \draw[lapis,opacity=0.75,line width=0.6pt]
+    ($(current page.north)+(-2.30,-4.62)$) -- ($(current page.north)+(2.30,-4.62)$);
+  \node[anchor=north,text=sepia,align=center,text width=12.4cm]
+    at ($(current page.north)+(0,-4.82)$)
+    {\coverlabel\fontsize{8.6}{11.4}\selectfont\addfontfeatures{LetterSpace=6}Agent Identity Without a Central Authority};
+
+  \node[anchor=north,text=sepia] at ($(current page.south)+(0,4.30)$)
+    {\coverdisplay\fontsize{11.5}{13.5}\selectfont \bookAuthor};
+  \draw[ochre,opacity=0.7,line width=0.4pt]
+    ($(current page.south)+(-0.95,3.45)$) -- ($(current page.south)+(0.95,3.45)$);
+  \node[anchor=north,text=ochre] at ($(current page.south)+(0,3.23)$)
+    {\covermono\fontsize{6.5}{7.8}\selectfont \bookDOI};
+  \node[anchor=north,text=sepia] at ($(current page.south)+(0,2.68)$)
+    {\coverlabel\fontsize{6.6}{7.8}\selectfont \bookEdition};
+\end{tikzpicture}
+\end{document}

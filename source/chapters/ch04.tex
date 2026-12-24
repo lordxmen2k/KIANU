@@ -1,0 +1,122 @@
+\chapter{The self-sovereign identifier}
+\label{ch:04}
+\chapterlead{The first rule inherits a long argument about what an identifier is. This
+chapter reads that argument in the three places it was made --- the data model, the
+Ethereum method and the autonomic identifier --- and then states exactly what this protocol
+takes, what it refuses, and what it leaves to a profile.}
+
+\section{What an identifier has to do}
+\idx{identifier}\idx{DID Core}\idx{self-sovereign identity}
+An identifier has three jobs, and most designs do one of them well. It has to \emph{name}
+something uniquely; it has to \emph{resolve}, so a stranger can turn the name into the thing
+it names, or at least into the key that controls it; and it has to answer \emph{who may change
+what it points at}. The third job is where the politics are. A name issued by an authority has
+a registrar who can revoke it; a name derived from a key has nobody, and the key is the whole
+of the control.
+
+DID Core, a Recommendation of the W3C since July 2022, was written to keep the three jobs
+separate \src{1}. It defines a data model for a decentralised identifier, a document that
+carries verification material, and the abstract operation of a method that resolves one into
+the other, and it deliberately leaves the method rules to whoever writes them. That separation
+is why the Recommendation can hold for half a decade while the methods multiply: it is a
+skeleton, not a policy. What it does not give an agent is a record of claims. A DID document
+says which keys can sign and what they are for; it does not say what the holder can do, what
+it has been assigned, or what it has done.
+
+\section{The method on a chain}
+\idx{did:ethr}\idx{ERC-1056}
+The Ethereum method, \code{did:ethr}, was the first place a self-sovereign identifier met an
+append-only chain, and its move is worth stating plainly because the protocol repeats it: the
+identifier is derived from the key, and the chain holds the events that change which key is
+current \src{2}. An owner change is a chain event with a receipt. A resolver reads the events
+and reports the key that is current now.
+
+What the method does not carry is the agent's claims. There is no place in it for a list of
+skills, an assignment to another agent, or a scope; and where a design needs those, it puts
+them in a document reached by a URI, or in a second contract, or in a credential held
+off-chain. The separation is not a defect of the method --- a method is a way to resolve an
+identifier --- but it is exactly the seam that the second and third rules of ASAIOVP are
+written across. The identifier is the first rule; the claims are the second and third; and
+the survey's finding is that no existing specification crosses that seam by putting the
+claims in the same chain of entries the key change lives in \src{1}\src{2}\src{3}.
+
+\section{The autonomic identifier}
+\idx{KERI}\idx{key event log}\idx{witness}
+KERI answers the third job differently, and it answers it most completely. Its specification,
+at version 1.1 in January 2026, describes a self-certifying identifier whose control history
+is an append-only key event log, and whose rotation uses pre-committed next keys --- a device
+the specification calls a novel key pre-rotation scheme and presents as the fix for PKI's
+insecure rotation \src{7}\src{8}. The identifier commits to the first key; every later event
+chain-hashes to the one before; and the evidence that the log is the log is supplied by
+witnesses who have seen it.
+
+Two properties of that design carry over exactly. The first is that the log, not any
+directory, is the authority: a reader who has the log can compute the current key without
+asking anybody, and a reader who has the log can compute the key at any past position. The
+second is that pre-commitment closes theft: a holder of the current key cannot name a
+successor that was not already committed, so stealing the key does not transfer the identity.
+Both are load-bearing in Chapters 6 and 10, and both are KERI's, not this protocol's.
+
+What the protocol changes is where the log lives and what it removes. KERI's architecture uses
+witnesses to vouch for the log's availability and consistency; the rule here is one named
+public chain, which is a different answer to the same question and is a concession as much as
+a choice \src{7}. And KERI's architecture contains recovery paths --- the specification names
+surprise-quantum-attack recovery and custodial rotation among them. The protocol removes all
+of them, and Chapter 10 argues why that is a rule rather than a limitation.
+
+\section{The agent that owns itself}
+\idx{ERC-8181}\idx{trusted execution environment}
+The third precedent is the closest in spirit and the furthest in mechanism. A 2026 draft
+proposes a self-sovereign agent in a token that owns itself through accounts bound to it, with
+a separate set of executor permissions, a liveness switch, on-chain anchoring and a recovery
+mechanism; its security discussion places the trust anchor in a trusted execution environment
+\src{11}. A reader who sees agent-owned keys on a public chain will put ASAIOVP next to this
+draft, and the differences have to be stated rather than left to the reader to find. Three
+matter. The draft's trust anchor is hardware the operator controls, and the protocol's is a
+key the agent holds with no hardware assumption. The draft provides recovery, and the protocol
+provides none. The draft's authorisation lives in executor permissions attached to the
+account, and the protocol's lives in a claim record any party can fold.
+
+\section{What this protocol takes, and what it leaves to a profile}
+\idx{profile}\idx{key identifier}
+The identity in this specification is a hash of a compressed public key on secp256k1, written
+with a \code{ki1:} prefix and forty hexadecimal characters \src{45}. The key is the root; the
+name is a function of the key; nothing else has to be trusted to derive it. That is the whole
+of the first rule.
+
+Two things are left to a profile and the book says so rather than letting them pass as
+properties. The first is the hash. A deployment on a chain will use the chain's own address
+form --- the hash function and encoding its users already compute --- and the reference
+implementation deliberately does not, because it has no chain client and would rather be
+honest about its hash than imitate a chain's. The second is which curve. The reference uses
+secp256k1 with ECDSA over SHA-256 because a deployment on Ethereum would, and a deployment
+elsewhere would change that line and nothing else.
+
+\begin{findingbox}[Observed: the root, stated once]
+An agent's identity is a hash of a key it generated and holds. Resolution is arithmetic, not a
+service: any party can derive the name from the key and check that a signature was made by the
+key the record names at the position it names. No registrar can refuse it and no sponsor is
+needed for it to exist. What the identifier does not carry, in any of the three precedents, is
+the agent's claims; the protocol puts them in the same chain of entries, which is the second
+and third rules \src{1}\src{2}\src{7}\src{45}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The first rule is borrowed, and openly: a self-certifying identifier
+with an append-only control history is five years old in the Recommendation, older in the
+method, and most complete in KERI. The protocol's contribution at this layer is not the
+identifier but where the claims live relative to it.
+
+\textbf{The decision.} An evaluation of the protocol should not ask whether agent-owned keys
+are new --- they are not --- but whether the union of identifier and claim record in one chain
+is a better answer than an identifier with a document, a certificate or a credential beside
+it.
+
+\textbf{What would change it.} A method that resolves a self-certifying identifier into a
+signed claim record on the same chain, with a specification older than the survey, would
+remove the combination claim at this layer.
+
+\textbf{The limit.} This chapter covers naming, resolution and control. It does not cover
+discovery --- how a party learns an agent exists --- which is Chapter 5's subject, or what the
+claims say, which is Chapters 9 to 13.
+\end{decisionbox}

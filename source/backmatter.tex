@@ -1,0 +1,241 @@
+% =====================================================================
+%  Back matter: what is next, glossary, notes and references, the three
+%  appendices, colophon, index.
+% =====================================================================
+
+% ---- what is next ----------------------------------------------------
+\chapter*{What is next}
+\phantomsection
+\addcontentsline{toc}{chapter}{What is next}
+\markboth{What is next}{}
+
+The record leaves six things next, and they are not of equal size. The first is a deployment
+on a chain. The reference record is a file of lines, so every statement the book makes about
+a named chain is assumed rather than exercised: its fee, its finality, its blocks. A
+deployment would settle the first of the engineering objections before the rest, and the
+extension it has to make is already named in the book: bind the check to the block's digest
+beside the position \src{45}\src{46}.
+
+The second is a second implementation. The canonical form and the fold were written once, from
+a specification of a few pages. A second implementation written from the specification alone
+would find what the specification left implicit, and the first place it would find it is the
+canonical form. The book would count the divergence as a correction.
+
+The third is the abandonment rate. Mortality is a rule readers resist most and the only
+evidence that could settle whether it is tolerable is a record of a real population over
+time. The closest thing the survey had is a registry of ten thousand identities with 67
+service records and 51.4 per cent of them in ten wallets \src{4}; a comparable measure on a
+claim record, two years on, would be the first real data on the question.
+
+The fourth is the privacy question. The record has no deletion by design, and the advice to
+deployers is to keep personal data off chains altogether \src{44}. A proof that a claim is in
+the record without the claim being published would remove the greater part of the regulator's
+case and would touch no rule. Nothing of that kind is in this specification.
+
+The fifth is the standards work. Four bodies were in this space at the survey date: a W3C
+community group whose scope is a method, a credential format, profiles for the tool protocols
+and revocation \src{41}; an IETF draft \src{42}; an OpenID working group on agent auth
+\src{35}; and a national standard in drafting \src{5}. Any of them may publish a
+specification that makes the claims the object a stranger folds, and the book's combination
+claim would then be read against it rather than against the survey.
+
+The sixth is the wager. No deployment existed at the facts date in which unsponsored agents
+acted on each other's claims and third parties judged them \src{4}\src{24}. A first study of
+one would be a first answer to the book's question, and the book would rather be told it was
+wrong than be read as having predicted.
+
+% ---- glossary ---------------------------------------------------------
+\chapter*{Glossary}
+\phantomsection
+\addcontentsline{toc}{chapter}{Glossary}
+\markboth{Glossary}{}
+
+The terms below are used in the book in the sense given here. Where a term belongs to another
+design rather than to this one, the entry says so and names its source.
+
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{@{}P{0.24\textwidth}P{0.70\textwidth}@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning in this book} \\
+\midrule
+\endhead
+ASAIOVP & The protocol: five rules, a nine-field entry, a fold and a four-leg check \\
+KIANU & The project: the book, the specification and the reference implementation in one repository \\
+identity & A hash of a compressed secp256k1 public key, written \code{ki1:} and forty hex characters \\
+entry & One statement in the record: nine fields, a signature and a digest \\
+record & The append-only chain of entries; \code{kianu-reference} in the demonstration \\
+chain & A sequence of entries in which each \code{prev} is the digest of the one before it \\
+genesis & The state before the first entry: \code{prev} is sixty-four zeros \\
+view & What the record says about one agent at one position, folded and never stored \\
+fold & The walk that computes a view and, in the same step, checks the chain rule \\
+claim & A full statement of an agent's skills, assignments and scope at a moment \\
+assignment & One entry of a claim: an action, an agent to whom it is assigned, a resource, a scope \\
+scope & A pattern over a resource string; \code{consignment/*} covers \code{consignment/C-4417} \\
+position & The place in the chain an operation is made under, \code{seq}; not a time \\
+delegation & An operation done on behalf of another agent, checked at the grant leg \\
+live check & The four questions asked of the record at a position: key, claim, grant, scope \\
+reason code & The word a failed leg returns: \code{key\_superseded}, \code{claim\_missing}, \code{outside\_scope} and the rest \\
+receipt & A record that an operation happened; the protocol has none by rule \\
+pre-commitment & The digest of a signed rotation statement, carried by the key before it is needed \\
+rotation & Replacing the key with a successor the holder committed to in advance \\
+mortality & The rule that losing the key ends the identity, with no entry that restores it \\
+capability token & The bearer object this protocol replaces; the family of UCAN, OAuth and MCP grants thanks to which the replacement is even meaningful \\
+sponsor & The human or firm a consensus credential binds an agent to; optional here and never a precondition \\
+DID & A decentralised identifier and its document, a Recommendation of the W3C since July 2022 \\
+did:ethr & A DID method anchored on Ethereum through ERC-1056; owner change as a chain event \\
+KERI & The Key Event Receipt Infrastructure, whose append-only key event log and pre-committed rotation this protocol inherits \\
+KEL & KERI's key event log, the history from which the current key is computed \\
+witness & A party that vouches for a KERI log; the alternative to one named chain \\
+ERC-8004 & The draft Ethereum standard for trustless agents, created 13 August 2025 \\
+registration file & The off-chain document a largest-registry identity usually resolves to \\
+transparency log & An append-only public log with inclusion and consistency proofs; RFC 6962 \\
+status list & A compressed list that carries revocation status without revealing who is checked \\
+gas, gwei & The unit of a chain's fee; the book dates every figure it quotes \\
+facts date & 24 December 2026, the date at which every figure and judgement in this edition is stated \\
+survey date & The same day: the date of the novelty survey, printed beside every absence claim \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+Five labels appear beside recorded statements, and they are the book's way of saying where a
+statement comes from.
+
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{@{}P{0.16\textwidth}P{0.78\textwidth}@{}}
+\toprule
+\textbf{Label} & \textbf{Meaning} \\
+\midrule
+\endhead
+\markRecorded & A figure or statement reported as its source records it, not recomputed for this edition \\
+\markCited & A statement supported by a row of the source ledger, with the identifier it was read at \\
+\markRun & A result computed for this edition by running the reference implementation \\
+\markNotRun & Something this edition states it did not do: no survey on a second date, no deployment on a chain \\
+\markOpen & A property that the record at the facts date does not establish \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+% ---- notes and references ---------------------------------------------
+\chapter*{Notes and references}
+\phantomsection
+\addcontentsline{toc}{chapter}{Notes and references}
+\markboth{Notes and references}{}
+
+The numbers beside a citation in the text are the numbers of the rows below. Each entry is a
+row of the source ledger; the ledger records the identifier at which the source was read and
+what it supports. Rows 1 to 44 are the survey of 24 December 2026. Rows 45 to 47 are the KIANU
+repository itself, at the commit named in the colophon, and row 48 is the naming check made on
+the survey date. Where a figure is another's and was not recomputed, the entry says so.
+
+{\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.6em,itemsep=3pt,topsep=4pt]
+\item \hypertarget{src1}{}W3C, \textit{Decentralized Identifiers (DIDs) v1.0}, Recommendation, 19 July 2022. \url{https://www.w3.org/TR/did/}. The data model, the method and the document; the Recommendation's age.
+\item \hypertarget{src2}{}decentralized-identity, \textit{ETHR DID Method Specification}. \url{https://github.com/decentralized-identity/ethr-did-resolver/blob/master/doc/did-method-spec.md}. The identifier on Ethereum through ERC-1056; owner change as a chain event.
+\item \hypertarget{src3}{}Ethereum Improvement Proposals, \textit{ERC-8004: Trustless Agents}, created 13 August 2025. \url{https://eips.ethereum.org/EIPS/eip-8004}. The transferable token identity, the off-chain registration file, the separate reputation and validation registries.
+\item \hypertarget{src4}{}R. Mafrur and P. Khusumanegara, \textit{From Agent Identity to Agent Economy}, arXiv:2606.12128, 10 June 2026. 67 service records in ten thousand identities, 628 with feedback, 19 complete, 51.4 per cent in ten wallets. Reported as recorded.
+\item \hypertarget{src5}{}{\cjkfont 全国标准信息公共服务平台}, \textit{\cjkfont 区块链和分布式记账技术 智能体身份管理要求}, project 20264657-Z-339, registered 8 September 2026. The national standard in drafting under TC590.
+\item \hypertarget{src6}{}CAICT, \cjkfont 智能体标识与身份网络面向社会开放接入, 16 October 2026. An operated network registering identity and capability including skills, issuing credential-based marks.
+\item \hypertarget{src7}{}Trust over IP Foundation, \textit{Key Event Receipt Infrastructure (KERI) Specification}, v1.1. The key event log, the pre-rotation scheme in its own words, the recovery paths the architecture keeps.
+\item \hypertarget{src8}{}Trust over IP Foundation, \textit{KERI specification}, v1.1 PDF, 21 January 2026. The dated document.
+\item \hypertarget{src9}{}UCAN Working Group, \textit{User Controlled Authorization Network Specification}. Capability chains, attenuation, issuer signatures.
+\item \hypertarget{src10}{}IETF, \textit{Identity Assertion JWT Authorization Grant}, draft-ietf-oauth-identity-assertion-authz-grant-05, October 2026. Brokered assertion of one party's authority for another.
+\item \hypertarget{src11}{}EIP.tools, \textit{ERC-8181: Self-Sovereign Agent NFTs}. The self-owning token, executor permissions, liveness switch, recovery, trust anchor in a trusted execution environment.
+\item \hypertarget{src12}{} \textit{Infrastructure for the Agentic Web: Gap Analysis and Architecture from the Agentverse Platform}, arXiv:2606.20570. The Almanac, more than 36,000 agents in the first quarter of 2026.
+\item \hypertarget{src13}{}R. Raskar et al., \textit{Beyond DNS: Unlocking the Internet of AI Agents via the NANDA Index and Verified AgentFacts}, arXiv:2507.14263. Schema-validated capability assertions, sub-second revocation, privacy-preserving discovery.
+\item \hypertarget{src14}{}ENS, \textit{ENSIP-26: Agent Text Records}, draft, 17 May 2025. Agent records in a name's text fields.
+\item \hypertarget{src15}{}ENS Support, \textit{What is the AI Agents section on an ENS profile?}. The same records as offered to a user.
+\item \hypertarget{src16}{}IETF, \textit{RFC 6962: Certificate Transparency}, June 2013. The append-only public log and its inclusion and consistency proofs.
+\item \hypertarget{src17}{}W3C, \textit{Bitstring Status List v1.0}, Recommendation, 15 May 2025. Revocation status that does not reveal who is checked.
+\item \hypertarget{src18}{}UCAN Working Group, \textit{UCAN Revocation Specification}. Revocation of a delegated capability by its issuer.
+\item \hypertarget{src19}{}Model Context Protocol, \textit{Authorization}, specification 2026-07-28. OAuth 2.1 through the tool protocol; resource server and authorisation server.
+\item \hypertarget{src20}{}OpenID Foundation, \textit{Getting Cozy with COAZ}. The runtime decision point and its policy exchange.
+\item \hypertarget{src21}{}Ethereum Improvement Proposals, \textit{ERC-7715: Request Permissions from Wallets}. A wallet granting a scoped permission.
+\item \hypertarget{src22}{} \textit{AIP: Agent Identity Protocol for Verifiable Delegation Across MCP and A2A}, arXiv:2603.24775. Invocation-bound capability tokens; the authors' own survey finding.
+\item \hypertarget{src23}{}KYA Glossary, \textit{Agent passport}. The passport-and-mandate vocabulary of the enterprise stack.
+\item \hypertarget{src24}{} \textit{Can Trustless Agents Be Trusted?}, arXiv:2606.26028v3, 18 October 2026. 3, 4 and 15 per cent valid registration files across three chains; 73.5, 59.2 and 90.6 per cent of reviewers classified as coordinated. Reported as recorded.
+\item \hypertarget{src25}{}GLEIF, \textit{vLEI Ecosystem Governance Framework v4.0}, Technical Requirements Part 1, 25 March 2026. KERI carrying legal-entity credentials in production governance.
+\item \hypertarget{src26}{} \textit{AgentDID: Trustless Identity Authentication for AI Agents}, arXiv:2604.25189. Self-managed short-lived identities verified at interaction time.
+\item \hypertarget{src27}{} \textit{From Specification to Deployment}, arXiv:2605.06738. A deployed credential infrastructure with a boundary check anyone can recompute.
+\item \hypertarget{src28}{}A. Singh et al., \textit{Evolution of AI Agent Registry Solutions}, arXiv:2508.03095v2. The registry landscape and Zooko's triangle as the naming problem.
+\item \hypertarget{src29}{} \textit{Agent Name Service (ANS)}, arXiv:2505.10609. A directory built on PKI certificates.
+\item \hypertarget{src30}{} \textit{AI Agents with Decentralized Identifiers and Verifiable Credentials}, arXiv:2511.02841v2, ICAART 2026. Agent DID and credential designs published and prototyped.
+\item \hypertarget{src31}{}IDSync, \textit{The State of AI Agent Identity 2026}, 8 August 2026. The three-layer stack and the five converged primitives.
+\item \hypertarget{src32}{}GasNow, \textit{Crypto Transaction Cost Calculator}, updated 24 December 2026. At 0.080 gwei: 300,000 gas at $0.038 and 1,200,000 gas at $0.150.
+\item \hypertarget{src33}{}GrowYourEthereum, \textit{Ethereum Gas Price History (2015-2026)}, updated 18 October 2026. A 2026 average of 0.29 gwei.
+\item \hypertarget{src34}{}ethereum.org, \textit{Building on Ethereum in 2026: what has changed}. Standard gas near 0.15 gwei in May 2026.
+\item \hypertarget{src35}{}OpenID Foundation, \textit{Announcing the Agent Auth (AAuth) Working Group}, 24 November 2026. An agent proves whom it acts for and which legal person is the principal.
+\item \hypertarget{src36}{}Microsoft Learn, \textit{What is Microsoft Entra Agent ID?}. The enterprise directory's agent identity, issued and governed by the tenant.
+\item \hypertarget{src37}{}SPIFFE, \textit{Workload identity with SPIFFE}. The attested workload identity that anchors most enterprise agent deployments.
+\item \hypertarget{src38}{} \textit{Who is the I in AI? Establishing Decentralized Identity and Accountability for Autonomous Agents}, arXiv:2610.17126. The 2026 literature on accountability for autonomous agents.
+\item \hypertarget{src39}{} \textit{AI Identity: Standards, Gaps, and Research Directions for AI Agents}, arXiv:2604.23280. The standards gap analysis.
+\item \hypertarget{src40}{}M. Xu, \textit{The Agent Economy}, arXiv:2602.14219. An agent holding its own keys and wallet and building standing from its history.
+\item \hypertarget{src41}{}W3C Community and Business Groups, \textit{Agent Identity Registry Protocol Community Group}. Its scope: a DID method, a credential format, trust negotiation, profiles, revocation, post-quantum requirements.
+\item \hypertarget{src42}{}IETF, \textit{Agent Identity Protocol: Agentic Authentication and Authorized Policy Enforcement}, draft-aip-agent-identity-protocol-00.
+\item \hypertarget{src43}{}Agent Identity Protocol (AIP), open-source documentation site. An implementation with attestation and enforcement layers.
+\item \hypertarget{src44}{}Cravath, \textit{The Right to be Forgotten Meets the Immutable}. The advice to keep personal data off chains and to write hashes and pointers.
+\item \hypertarget{src45}{}KIANU repository, \code{SPEC.md}, at the commit named in the colophon. The five rules, the entry, the fold, the four legs, and the limits the specification states about itself.
+\item \hypertarget{src46}{}KIANU repository, the \code{kianu} package and \code{demo/two\_entities.py}. The reference implementation of the record and the demonstration.
+\item \hypertarget{src47}{}KIANU repository, \code{demo/transcript.txt} and \code{tests/test\_kianu.py}. The recorded run and the thirty checks.
+\item \hypertarget{src48}{}Naming check of 24 December 2026. No prior protocol use of ASAIOVP; no agent-identity use of KIANU; a browser runtime for agents named CERTUS created 19 December 2026.
+\end{enumerate}
+}
+
+The four repository rows are read at one commit, and the commit is named in the colophon so
+that a reader can check the book against the exact tree it cites. The other forty-four were
+read during a single survey on 24 December 2026, and the absence claims in this book carry
+that date for the reason Chapter 2 gives: in this field an absence is true for a season.
+
+% ---- appendices --------------------------------------------------------
+\clearpage
+\makeatletter\@mainmattertrue\makeatother
+\appendix
+\markboth{}{}
+
+\titleformat{\chapter}[display]
+  {\normalfont\raggedright\thispagestyle{openpage}}
+  {\labelfont\fontsize{9.4}{11}\selectfont\color{indigo}\addfontfeatures{LetterSpace=14}APPENDIX\enspace \thechapter}
+  {8pt}
+  {\displayfont\fontsize{21}{26}\selectfont\color{ink}}
+  [\endgraf\vspace{7pt}\noindent\parbox{\textwidth}{{\color{indigo}\rule{\textwidth}{0.8pt}}\endgraf\vspace{1.6pt}{\color{sand}\rule{\textwidth}{0.9pt}}}]
+\titlespacing*{\chapter}{0pt}{0.06in}{15pt}
+
+\input{appendix_a}
+\input{appendix_b}
+\input{appendix_c}
+
+% ---- colophon ---------------------------------------------------------
+\chapter*{Colophon}
+\phantomsection
+\addcontentsline{toc}{chapter}{Colophon}
+\markboth{Colophon}{}
+
+This edition was set in IBM Plex Serif for text and display, IBM Plex Sans for labels and IBM
+Plex Mono for code, with Libertinus Math for mathematics, on a 6 by 9 inch page whose inner
+margin is wider than its outer. The index was built from the manuscript.
+
+The cover is a watercolour plate drawn for this title: a granulating papyrus ground, a lapis
+sky and an ochre horizon, a stepped ziggurat under an eight-pointed star, and a column of
+cuneiform wedges beside it; the back is a strip of the record ruled in ink and read downward
+as a chain, with the lapis seal at its foot. The style was drawn by the edition's own rule and
+the draw, with the seed material it was taken from, is recorded with the edition's research
+records.
+
+The book is released under the Apache License 2.0 and its DOI is
+\href{https://doi.org/\bookDOI}{\texttt{\bookDOI}}. The specification, the reference
+implementation and the demonstration are in one repository at
+\texttt{github.com/lordxmen2k/KIANU}, under the same licence, at the commit this edition
+cites: \texttt{\bookCommit}. The source ledger names every source and the row it is cited
+from.
+
+\vspace{14pt}
+\begin{center}
+{\color{indigo}\rule{0.3\textwidth}{0.5pt}}
+\end{center}
+
+% ---- index ------------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Index}
+\printindex

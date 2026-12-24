@@ -1,0 +1,77 @@
+% =====================================================================
+%  Back cover of KIANU.
+%  Art: figures/cover_back_art.pdf, the watercolour papyrus strip.
+%  The blurb is a factual statement of the book's subject and limits.
+%  All offsets are in cm: the trim is 15.24 x 22.86 cm.
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[paperwidth=6in,paperheight=9in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\input{identity.tex}
+
+\definecolor{papyrus}{HTML}{F2E6C9}
+\definecolor{sepia}{HTML}{2A2118}
+\definecolor{lapis}{HTML}{2B4C8C}
+\definecolor{ochre}{HTML}{8A6423}
+
+\setmainfont{IBM Plex Serif}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSerif-Regular, ItalicFont=IBMPlexSerif-Italic,
+  BoldFont=IBMPlexSerif-Bold, BoldItalicFont=IBMPlexSerif-BoldItalic, Ligatures=TeX]
+\newfontfamily\coverdisplay{IBM Plex Serif}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSerif-SemiBold, ItalicFont=IBMPlexSerif-SemiBoldItalic,
+  BoldFont=IBMPlexSerif-Bold, BoldItalicFont=IBMPlexSerif-BoldItalic, Ligatures=TeX]
+\newfontfamily\coverlabel{IBM Plex Sans}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexSans-Medium, ItalicFont=IBMPlexSans-MediumItalic, Ligatures=TeX]
+\newfontfamily\covermono{IBM Plex Mono}[Path=../fonts/, Extension=.ttf,
+  UprightFont=IBMPlexMono-Regular, Ligatures=TeXOff]
+
+\AddToShipoutPictureBG*{\AtPageLowerLeft{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{../figures/cover_back_art.pdf}}}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay, text=sepia]
+  \node[anchor=north,text=lapis] at ($(current page.north)+(0,-1.70)$)
+    {\coverlabel\fontsize{6.8}{8}\selectfont\addfontfeatures{LetterSpace=18}TICO INTERNET LLC};
+  \node[anchor=north,text=sepia] at ($(current page.north)+(0,-2.16)$)
+    {\coverdisplay\fontsize{19}{22}\selectfont\addfontfeatures{LetterSpace=6}\bookTitle};
+  \draw[lapis,opacity=0.7,line width=0.5pt]
+    ($(current page.north)+(-2.30,-3.36)$) -- ($(current page.north)+(2.30,-3.36)$);
+  \node[anchor=north,text=lapis,align=center,text width=12.4cm]
+    at ($(current page.north)+(0,-3.60)$)
+    {\coverlabel\fontsize{7.6}{9.6}\selectfont Can an agent hold its own name, in the open,
+     with no sponsor standing behind it?};
+
+  \node[anchor=north west,text=sepia,align=left,text width=12.0cm]
+    at ($(current page.north)+(-6.0,-4.72)$)
+    {\fontsize{7.4}{9.8}\selectfont
+    \textbf{The protocol.} ASAIOVP states five rules together: the agent's own key is the root
+    of its identity; the record is written in clear on one named public chain; every change is
+    an entry, so the view at any past moment is recomputed from the history; rotation is
+    pre-committed and loss of the key ends the identity; verification is a live check at the
+    moment of an operation, with no receipt and no enforcement engine.\par\vspace{4.5pt}
+    \textbf{The book.} It sets the five rules against the 2026 landscape --- the self-sovereign
+    identifier, the public agent registries, KERI's pre-rotation, the capability token --- and
+    states the two choices that run against the consensus of the field: no human sponsor, and
+    nothing hidden. It gives the case against fairly, from the enterprise, the regulator and
+    the engineer, and it carries a working reference implementation in which two organisations
+    complete a delegated operation, gain a skill, narrow a scope, rotate a key, and are refused
+    when they step outside any of it.\par\vspace{4.5pt}
+    \textbf{The claim, and its date.} No earlier specification was found to combine these five
+    rules, in a survey of 24 December 2026. A first agent identity protocol is not claimed: the
+    registries, the key log and the capability token all have named lineage, and the book says
+    so wherever it says anything else.\par};
+
+  \node[anchor=north,text=sepia,align=center,text width=11.4cm]
+    at ($(current page.north)+(0,-11.40)$)
+    {{\coverdisplay\fontsize{8.2}{10}\selectfont \bookAuthor}\\[3pt]
+    {\covermono\fontsize{6.2}{7.4}\selectfont \bookDOI}\\[2pt]
+    {\coverlabel\fontsize{6.2}{7.4}\selectfont \bookEdition}};
+\end{tikzpicture}
+\end{document}

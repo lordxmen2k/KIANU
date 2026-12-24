@@ -1,0 +1,120 @@
+\chapter{The regulator's case}
+\label{ch:17}
+\chapterlead{The second departure is a legal question before it is a design question. This
+chapter states what data protection asks of a record, what this record necessarily contains,
+where the right to erasure and an immutable chain collide, and what a deployer can do about
+it without changing the protocol.}
+
+\section{What data protection asks}
+\idx{data protection}\idx{erasure}\idx{minimisation}
+A record about an agent that can identify a person is personal data in most regimes that have
+such a concept, and the obligations are not tailored to agents: a lawful basis, a purpose
+stated in advance, minimisation, a limit on storage, and in some jurisdictions a right to
+rectification and a right to erasure.
+
+The practical guidance to European deployers on blockchains goes further than interpreting
+those obligations: it advises keeping personal data off the chain altogether, because a ledger
+that cannot be edited cannot honour a right to erasure, and the workable pattern is to write
+hashes or pointers and keep the substance somewhere whose retention the operator can meet
+\src{44}. The advice is not a ban on blockchains; it is a statement that the two systems have
+different rules about memory and that a deployer should pick which one holds the person.
+
+That is the regulator's case in one sentence: an open, permanent, agent-authored record is a
+system that journals everything it is told, and the field has already written down the advice
+not to do that with people in it.
+
+\section{What this record necessarily contains}
+\idx{re-identification}\idx{linkage}
+The four fields of the record are the key, the skills, the assignments and the scope \src{45}.
+None of them names a natural person. Three of them can identify one.
+
+A skill can be a role that only one person performs. A freight booking action with a narrow
+scope in a small company may be the work of a single employee, and a list of actions is a list
+of what that employee does. An assignment names two agents and a resource, and a graph of
+assignments over time is a graph of commercial relationships; the survey's demonstration already
+uses a consignment identifier, and a real deployment using real identifiers would publish
+something a competitor could read. And the record has no expiry: the same page that tells a
+buyer what an agent may do today tells a reader in ten years what two firms appointed to each
+other in 2026.
+
+Linkage is the sharper problem. A key is not a name, but a key that appears in a hundred
+entries is a pseudonym with a history, and the entries are what determine whether the
+pseudonym is anonymous in practice. A record that accumulates is a record that de-anonymises
+itself, entry by entry, without anyone writing a name.
+
+\section{The collision the protocol cannot remove}
+\idx{erasure}\idx{immutability}
+The protocol has no deletion entry, by rule. The second rule puts the record on a chain; the
+third makes every entry permanent; and the fourth says what may change the record and what may
+not \src{45}. A request to erase a claim cannot be honoured by this protocol as it stands, and
+the book will not pretend otherwise.
+
+There are three answers a deployer can give, and only the first is about the protocol.
+
+\begin{enumerate}
+\item \emph{Do not write the person.} The discipline Chapter 9 stated: a field that cannot
+lawfully be read by anyone, for ever, does not become a claim. An agent is named by a key
+hash; a resource by a namespace; a role by a category. This is the answer the specification
+can support, and it moves the question from the protocol to the deployer.
+\item \emph{Keep the mapping off chain.} The link between a namespace identifier and a
+consignment, a per-key link between an agent and a customer, lives in a system whose retention
+rules the deployer can meet. The record says that two agents had a relationship; it does not
+say whose goods.
+\item \emph{Accept the residue.} What is left in the record --- pseudonymous keys, categories,
+dated relationships --- is what the deployer judged lawfully publishable. If that judgement is
+wrong, the protocol offers no remedy, and the deployer should have a written answer for why
+it was not.
+\end{enumerate}
+
+It is worth saying what the regulator's case is not, because the argument is often heard as a prohibition. It is not a ban on this protocol or on blockchains; the same advice that says keep personal data off chains says how to use one: hash, point, and keep the person where the process meets the statutes \src{44}. It is also not a demand that every entry be erased; a record of categories and pseudonyms may be a record nobody needs to erase. What it is is a requirement that a deployer know, before writing, which of its four fields it could show to anyone for ever, and be able to say why. A deployer that cannot answer that question has not yet made the design decision the chapter is about.
+
+A hash is not anonymisation, and the book refuses the escape hatch a careless deployer might
+reach for. A hash of a name is pseudonymisation, and the advice itself assumes it: the pattern
+is \emph{write hashes and pointers}, with the pointer system holding the person. What the
+protocol's regime provides is a public, uncorrectable conclusion about an agent; the person
+who operates that agent remains a separate system's problem.
+
+\section{The questions a regulator will ask, and where to find the answers}
+\idx{lawful basis}
+Four questions, and the book's honest answer to each.
+
+\emph{What is the lawful basis for publishing the record?} The record's own argument is
+legitimate interest in making a claim checkable by a stranger. That is an argument, not a
+finding, and each deployer has to make it.
+
+\emph{Is the record necessary and proportionate?} The four fields are minimal for the function
+(the check needs all four), and the namespace discipline cuts them further. A deployment that
+writes descriptions, addresses or the names of people has left the minimal record and can no
+longer cite its shape.
+
+\emph{How is the right to erasure honoured?} It is not, in the record. It is honoured, if at
+all, in the pointer system, and the deployer should be able to say so in writing.
+
+\emph{What happened to the record when the agent died?} Nothing. It remains, which is the
+third cost in Chapter 10 arriving under a legal heading: a record with no deletion and no
+expiry is a lasting publication about a relationship that may have ended.
+
+\begin{findingbox}[Observed: the regulator's position, stated from its own advice]
+The advice is to keep personal data off chains altogether and to write hashes and pointers
+instead \src{44}. This record has no deletion by design \src{45}. Both can be true of the
+same deployment only if the deployer treats the four fields as the narrowest possible
+statement about agents, and keeps the people, the documents and the mapping in a system that
+can forget.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The protocol is lawful for a deployment that writes only what it
+could lawfully show anyone, for ever; it is not lawful for a deployment that writes a
+person's name into a permanent public record.
+
+\textbf{The decision.} A deployer should be able to answer the four questions above before
+writing an entry, and should treat the pointer system as the place where erasure, retention
+and access requests are actually answered.
+
+\textbf{What would change it.} A jurisdiction that forbids the publication of even pseudonymous
+relationships would make the design unusable there, and a proof of a claim held privately
+would remove the need to publish the claim at all.
+
+\textbf{The limit.} This chapter is not legal advice. It states what the sources say and
+what the record must contain; a deployer's counsel decides the rest.
+\end{decisionbox}

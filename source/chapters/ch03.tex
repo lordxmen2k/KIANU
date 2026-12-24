@@ -1,0 +1,167 @@
+\chapter{The five rules, stated once}
+\label{ch:03}
+\chapterlead{This is the protocol in its own words. The five rules are stated here once and
+in this wording, with the reason each one has and the cost each one carries; the rest of the
+book uses these sentences and no synonyms. The chapter closes with what the rules deliberately
+do not say.}
+
+\section{One wording}
+\idx{five rules}\idx{specification}
+A protocol that is quoted in two wordings is quoted wrong somewhere. The five rules below are
+the specification's, and they are the sentences a reader should test.
+
+\begin{enumerate}
+\item \textbf{The key is the root.} The agent generates its own key pair; the identity is a
+hash of the public key; there is no registrar who issues it and no sponsor who stands behind
+it. Delegation is optional and is a claim, not a precondition.
+\item \textbf{The record is in clear on one named chain.} The agent's record is written to one
+named append-only chain, in readable form, for anyone to read. There are no private fields,
+and no off-chain document the record depends on.
+\item \textbf{Every change is an entry.} A change to the key, the skills, the assignments or
+the scope is a new entry. A claim is a full statement of the claims at that moment, never a
+difference, so the view of the agent at any position is a deterministic reading of its
+history.
+\item \textbf{Rotation is pre-committed and there is no recovery.} The agent signs a statement
+naming its successor key before it needs it and commits the hash of that statement in its
+current entry. Rotation publishes the committed statement. If the key is lost, the identity
+ends: no entry restores it, and no custodian can.
+\item \textbf{Verification is a live check at the moment of an operation.} The verifier asks
+four questions of the record at the position the operation is made under: is the key current,
+does the claim carry the action, does the grant assign it, does the resource fall inside the
+scope. The check writes nothing; there are no receipts and no enforcement engine.
+\end{enumerate}
+
+The wording carries work. \emph{One named} chain in rule 2 is a choice, not a description:
+it concedes that the chain's validators are a shared point of failure, and the book says so
+in Chapter 9 rather than in a footnote. \emph{In clear} is a prohibition as much as a
+permission: a field that cannot lawfully be read by anyone does not become a claim.
+\emph{No recovery} in rule 4 is the one that readers resist, and Chapter 10 gives the argument
+for it. \emph{At the moment of an operation} in rule 5 fixes the check to a position in the
+record: a check that does not say which position it read is not this protocol's check.
+
+\section{What each rule buys and what it costs}
+\idx{design trade-off}
+Each rule is a trade, and stating the trade beside the rule is how the book keeps the argument
+honest.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.13\textwidth} Y P{0.33\textwidth}@{}}
+\toprule
+\textbf{Rule} & \textbf{What it buys} & \textbf{What it costs} \\
+\midrule
+1, the key is the root & an identity nobody can refuse to issue; a name the agent holds
+without asking; a clear question of liability, because there is no sponsor to fall back on &
+no one to call; no institution vouches for the name; loss is final \\
+\addlinespace
+2, in clear on one chain & a record any party can read and recompute; a claim a stranger can
+check without being told the answer & permanence; the chain's fee regime and its decisions
+about upgrades; whatever identifies a person is identified for good \\
+\addlinespace
+3, every change an entry & a view at any past moment; a difference that can be computed
+rather than asserted; an audit that needs no cooperation & the record grows; every change is
+public, including a narrowing, which is itself a signal \\
+\addlinespace
+4, pre-committed, no recovery & a thief holding the key cannot rotate the identity, because
+the successor is committed; nobody, including the issuer, can take the name back & a lost
+key is a closed door; key custody is the whole of the security model \\
+\addlinespace
+5, a live check & no receipts, no sessions, no state for a verifier to keep; the answer is
+about this operation at this position & no record of what happened; no mechanism that stops
+a party acting on a verdict it was given \\
+\bottomrule
+\end{tabularx}
+\caption{The five rules, their reason and their cost.}
+\label{tab:03-trade}
+\end{table}
+
+Two of those costs deserve a note before the book gets to them. The cost of rule 2 is not
+only permanence but the fee regime under which permanence was bought: on 24 December 2026 a
+compact claim cost cents at 0.080 gwei \src{32}, and the same network has moved its price by
+orders of magnitude in a decade \src{33}. The cost of rule 5 is not an omission but the
+architecture: a check that writes nothing cannot be used to prove that work was done, so a
+party who needs that proof needs a second system, and the protocol leaves the seam showing
+rather than hiding it \src{22}.
+
+\section{The rules as one rule}
+\idx{protocol design}
+The five rules interlock, and the interlock is the protocol. Take any one away and another
+stops working:
+
+\begin{itemize}
+\item Rule 3 is what makes rule 5 possible without receipts. If the view at a position were
+not recomputable, a verifier would have to keep a record of what it had been told, and there
+would be a second record with its own authority to trust.
+\item Rule 2 is what makes rule 3 checkable by anyone. A claim written to a medium a stranger
+can read and fold is a claim a stranger can check; a private record reduces to trust in
+whoever held it.
+\item Rule 4 is what makes rule 1 an identity rather than a liability. If a thief who took
+the key could rotate, the name would be transferable by theft. Pre-commitment closes that;
+and because it closes it without a recovery path, the identity is owned by whoever holds the
+key and by nobody else.
+\item Rule 1 is what makes rule 4 acceptable at all. A pre-committed rotation is only
+necessary because nobody can restore a key for you. The two rules are one decision seen from
+two sides.
+\item Rule 5 is what keeps rule 2 from being mere publication. A public record that nothing
+is checked against is a confession without a court; the live check is where the record is
+read as an authority to act.
+\end{itemize}
+
+That is what the survey meant by a constitution rather than an invention: the parts are
+known, and the argument is in the joints \src{7}\src{31}. It is also why the two departures
+from the field's direction --- no sponsor, nothing hidden --- cannot be isolated. A sponsor
+is what lets a firm offer recovery; privacy is what a firm offers its clients; removing both
+puts the identity's whole weight on the key and on the record.
+
+\begin{findingbox}[Observed: the constitution, in one paragraph]
+The identity is the hash of a key the agent holds. Its record is a chain of full statements,
+each an entry in one named public chain, so any position in it can be folded into a view by
+anyone. The key can be replaced only by a successor committed in advance, so theft does not
+transfer the name and loss ends it. An operation is checked against the record at the
+position it is made under, and the check writes nothing. No registrar, no sponsor, no receipt,
+no recovery \src{7}\src{9}.
+\end{findingbox}
+
+\section{What the rules do not say}
+\idx{limits of the protocol}
+The specification is as exact about its silences as about its rules, and the silences are
+where books about protocols usually inflate them.
+
+It does not enforce anything. The specification defines what a verifier computes, not what a
+party must do with the answer. A verifier that has checked an operation and proceeds anyway
+has not broken the protocol; it has made a decision the protocol has no mechanism to review.
+
+It does not record that an operation happened. There are no receipts, no nonces and no
+sessions. A party who needs evidence that work was done needs a system this protocol does not
+supply, and the seam between the two is a place where a real deployment can drift.
+
+It gives no recovery. Loss of the key ends the identity by rule 4, and no entry type restores
+it. The implementation's tests include a test that a record entry of type \code{recover} is
+refused as an unknown type \src{47}.
+
+It says nothing about how a chain is chosen, paid for, or kept alive. Rule 2 names one chain
+--- in the reference implementation a chain called \code{kianu-reference} written to a file
+--- and leaves the choice of a real chain to a deployment. Naming a chain concedes what
+Chapter 9 states: removing the registrar moves authority to the chain's validators and its
+upgrade process rather than abolishing it \src{32}.
+
+It does not decide which fields may lawfully be written in clear. That is a legal question
+per jurisdiction, and Chapter 17 states it as one rather than answering it.
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The protocol is five rules in one wording, and the wording is the
+specification. Each rule carries a cost the book states beside it, and the five hold together
+only as a set: the recomputable view without a live check is publication, and the live check
+without a recomputable view needs a second record.
+
+\textbf{The decision.} Any implementation or critique should quote the rules in this wording.
+A critique that attacks a rule the specification does not state --- enforcement, receipts, or
+a recovery path --- attacks something the book already put down.
+
+\textbf{What would change it.} A deployment that found a way to keep rule 3's recomputable
+view while writing nothing to a public chain would change rule 2; a design that makes a
+stolen key useless without ending the identity would change rule 4.
+
+\textbf{The limit.} This chapter states the rules; it does not yet argue for them against a
+reader who prefers a sponsor, a private record and a recovery path. That is Part V's work.
+\end{decisionbox}

@@ -1,0 +1,196 @@
+\chapter{What the survey found}
+\label{ch:02}
+\chapterlead{The novelty question was asked before the book was written, in one survey of one
+day. This chapter reports what it found: the method, the prior art each rule inherits, the
+closest compound precedents, the claims the record contradicts, and the conditions that make
+any claim in this field age quickly.}
+
+\section{One day, three grades}
+\idx{novelty claim}\idx{survey}\idx{prior art}
+The survey was made on 24 December 2026 and its sources are rows 1 to 44 of the ledger. It
+read specifications, standards-track proposals and the official documents of the bodies
+working in the field, together with the two empirical studies of the largest registry and the
+one industry landscape report that describes the enterprise stack. It did not read a private
+draft, did not ask a standards body what it plans, and did not test any system. Its output is
+a list of precedents and one sentence of residual claim.
+
+Novelty can be claimed at three grades. The first is a new mechanism: a primitive nobody has
+proposed. The second is a new combination of known mechanisms under rules stated together for
+the first time. The third is priority in deployment or standardisation. The record supports
+the second and contradicts the third. A book that does not say which grade it is claiming
+will make the third by implication, and will lose the argument with a reader who knows the
+registry \src{3}\src{7}.
+
+\begin{caveatbox}[What a one-day survey can and cannot see]
+A survey of a day sees what is published and findable on that day. It cannot see a design
+that is unpublished, a system whose rules are in code but undocumented, or a draft that is
+circulating without an identifier. Absence claims in this field are true for a season: the
+largest registry was created in August 2025 and had ten thousand identities by April 2026; a
+national standard for agent identity on blockchains entered drafting in September 2026; a
+W3C community group and an OpenID working group were both in place by late 2026
+\src{3}\src{4}\src{5}\src{41}\src{35}. The sentence this book repeats carries its date because
+a sentence without one is a prediction.
+\end{caveatbox}
+
+\section{What each rule inherits}
+\idx{self-sovereign identity}\idx{public registry}\idx{KERI}\idx{capability token}
+The first rule of the protocol --- the agent's own key as the root --- inherits a
+self-certifying identifier tradition that is five years older than the agent wave. DID Core
+has been a Recommendation since July 2022 and leaves the method rules open \src{1}; the
+\code{did:ethr} method has resolved identifiers on Ethereum through ERC-1056 since before the
+wave, with the owner change as a chain event \src{2}; KERI describes autonomic identifiers
+whose control history is an append-only key event log \src{7}; and a 2026 draft puts an agent
+in a token that owns itself through accounts bound to it \src{11}. None of these is the same
+as the rule: DID Core is a data model, not a record of claims; \code{did:ethr} carries no
+claim record at all; KERI's architecture uses witnesses rather than one named chain; and the
+draft rests its trust anchor in a trusted execution environment and provides recovery.
+
+The second rule --- one named public chain as the register --- inherits the most crowded
+construction site in the field. A draft Ethereum standard for trustless agents registers
+identity and capability including skills, permissionlessly, and rotates keys \src{3}; the
+Almanac maps addresses to endpoints and held more than thirty-six thousand agents in the
+first quarter of 2026 \src{12}; an operated national network registers identity and capability
+and issues verifiable-credential identity marks \src{6}; a national standard requirements
+document was in drafting \src{5}; and NANDA's index advertises schema-validated capability
+assertions with sub-second revocation and key rotation while keeping discovery
+privacy-preserving \src{13}. The differences are specific. The largest registry's identity is
+a transferable token held by a wallet, its registration file is usually an off-chain document
+reached by a URI, and authorisation scope is not part of the record: trust is carried by
+separate reputation and validation registries \src{3}. An operated registry issues the
+credential rather than letting the agent author its own claims \src{6}.
+
+The third rule --- every claim in clear, written by the agent --- has nearer precedents than
+one might expect. Public permanent records readable by anyone are what Certificate
+Transparency has provided for certificates since 2013 \src{16}; ENS names carry agent records
+in text fields under a draft \src{14}\src{15}; and the credential-status work has moved
+deliberately the other way, towards revocation that does not reveal who is being checked
+\src{17}. No standard the survey examined makes an agent's self-asserted list of skills,
+assignments and scope its public record.
+
+The fourth rule --- every change an entry, the view recomputable at a past moment ---
+inherits the key event log \src{7}, the event-indexed registry \src{2}, and the inclusion and
+consistency proofs of a transparency log \src{16}. All three are append-only and all three are
+about keys or certificates. The key event log records key state, not claims; no standard the
+survey examined replays a view of an agent's claims at a past moment.
+
+The fifth rule --- pre-committed rotation, with loss ending the identity --- is KERI's
+centrepiece, and the specification says so in its own words, calling its scheme a novel key
+pre-rotation scheme and presenting it as the fix for PKI's rotation problem \src{7}\src{8}.
+KERI carries it into production governance: GLEIF's verifiable legal-entity framework, at
+version 4.0 in March 2026, names KERI as its infrastructure \src{25}. What the protocol
+removes is KERI's recovery: the architecture keeps recovery paths, including what the
+specification calls surprise-quantum-attack recovery and custodial rotation \src{7}. Ending
+the identity on loss is a policy choice, and the book states it as one in Chapter 10.
+
+Authorisation checked at the moment of operation --- the sixth thing the protocol needs and
+not one of its five rules --- belongs to the UCAN and OAuth families: capability chains with
+attenuation signed by the issuer \src{9}, revocation by the issuer \src{18}, OAuth 2.1
+through the tool protocol \src{19}, a brokered assertion of one party's authority to act for
+another \src{10}, a runtime decision point \src{20}, a wallet granting a scoped permission
+\src{21}, and invocation-bound capability tokens that fuse identity, attenuated
+authorisation and provenance \src{22}. What the survey did not find is a design that derives
+the check from an agent-authored public claim record \src{22}\src{23}.
+
+\begin{findingbox}[Observed: no component is untouched]
+Every one of the five rules has a named lineage, and three of those lineages are deployed at
+scale: the registry on Ethereum, KERI through GLEIF's legal-entity framework, and capability
+authorisation through the tool protocol. The design's own character lies in rules no
+precedent combines --- who may author a claim, what may be hidden, and what happens when the
+key is lost --- and each of those looks like an engineering choice while being policy
+\src{1}\src{3}\src{7}\src{25}.
+\end{findingbox}
+
+\section{The closest compound precedents}
+\idx{ERC-8004}\idx{ERC-8181}\idx{ID-JAG}
+The nearest deployed answer to the question \emph{who is this agent} is the draft Ethereum
+standard for trustless agents, created in August 2025 by authors drawn from a wallet vendor,
+a foundation, a search company and an exchange \src{3}. The empirical literature has measured
+how far it has gone, and the numbers are the most useful thing in the survey. Of the first ten
+thousand identities on Ethereum mainnet, 67 expose service records, 628 receive feedback, and
+19 combine metadata, services, feedback and cross-chain registration, while the ten largest
+owner wallets hold 51.4 per cent of the identities \src{4}. Across Ethereum, BNB Smart Chain
+and Base, between deployment and 13 May 2026, only 3, 4 and 15 per cent of registrations
+exposed a valid registration file with a live service endpoint, and 73.5, 59.2 and 90.6 per
+cent of reviewers were classified as coordinated \src{24}. The two studies measure different
+chains over different periods and the book never adds them together. What they establish
+together is that on-chain agent identity is a crowded and partly disappointing field rather
+than an empty one.
+
+The nearest answer to an identity the agent owns and rotates without asking is KERI. The
+nearest proposal to an agent that owns itself on a chain is the draft that binds the token to
+an account, adds executor permissions and a liveness switch, and provides a recovery
+mechanism; its security discussion places the trust anchor in a trusted execution environment
+\src{11}. The nearest institutional precedent is Chinese: an operated identity network that
+opened social access in October 2026 with a stated route of blockchain, decentralised
+identifiers and a super-agent layer, registering identity and capability including skills and
+issuing credential-based marks \src{6}, beside a national standard in drafting \src{5}. Around
+these stand narrower precedents: capability tokens bound to an invocation \src{22},
+short-lived self-managed identities verified at interaction time \src{26}, a deployed
+credential infrastructure with a boundary check anyone can recompute \src{27}, a naming
+service built on certificates \src{29}, and a survey of registries that finds the naming
+problem still described by Zooko's triangle \src{28}.
+
+\section{The claims the record contradicts}
+\idx{claim of priority}
+A survey is only useful to a book if it removes claims as well as supports them. The table
+separates the two, because the right-hand column is what a careless subtitle would say.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}Y P{0.40\textwidth}@{}}
+\toprule
+\textbf{Supported, with the survey date attached} & \textbf{Contradicted by the record} \\
+\midrule
+No earlier specification was found to combine the five rules, survey of 24 December 2026
+& A first protocol for agent identity \src{1}\src{3}\src{41} \\
+\addlinespace
+An agent-owned identity made deliberately mortal, by pre-committed rotation with no recovery
+path, stated as a rule & A first use of pre-rotation for agents: KERI calls its own scheme a
+key pre-rotation scheme \src{7} \\
+\addlinespace
+The agent as sole author of its public claim record & A first on-chain agent registry: the
+registry, the Almanac and the operated network all register agents \src{3}\src{12}\src{6} \\
+\addlinespace
+Two bounded departures from the 2026 consensus, stated as arguments & A first self-sovereign
+or verifiable agent identity: DID and credential work, the self-owning draft and the
+short-lived identity designs all precede it \src{1}\src{11}\src{26} \\
+\bottomrule
+\end{tabularx}
+\caption{The claimable and the forbidden, after the survey.}
+\label{tab:02-claims}
+\end{table}
+
+\section{Cost, condition, and the naming}
+\idx{fee regime}\idx{gas price}
+Cost is no longer the obstacle it was, which cuts both ways. On 24 December 2026 the live gas
+price was 0.080 gwei, at which a calculator priced a 300,000-gas name registration at \$0.038
+and a 1,200,000-gas contract deployment at \$0.150 \src{32}; a 2026 average of 0.29 gwei was
+reported in October \src{33}; and the ecosystem's own account noted standard gas near
+0.15 gwei in May \src{34}. Writing a compact claim therefore costs cents rather than dollars.
+The same fact removes cost as a differentiator and lodges the design on a fee regime that has
+moved several times in a decade. The book dates the figure and treats it as a condition, not
+as a property of the protocol.
+
+The naming was the last part of the question, and it is reported in Chapter 1: the protocol
+name and its expansion returned no prior protocol use, and the project tag returned no
+agent-identity use \src{48}. A name search is not a clearance, and the book does not treat it
+as one.
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} ASAIOVP is a new constitution for parts that already exist. Every
+part has a lineage, three of those lineages run at scale, and the claim that remains is the
+combination and the two departures, made on a date.
+
+\textbf{The decision.} Any statement of novelty about this protocol must carry the grade and
+the date. A reader who wants to argue priority should argue it about the bundle: mechanism by
+mechanism the survey has already answered.
+
+\textbf{What would change it.} A specification published before 24 December 2026 that states
+the five rules together, in any language, would remove the combination claim. A published
+design that makes an agent's claim record the object of its live check would remove the
+departure in rule five.
+
+\textbf{The limit.} The survey of a day cannot see what is unpublished; its absences are true
+for a season. The tables in this chapter are the survey's own summary, not a proof of
+exhaustion.
+\end{decisionbox}

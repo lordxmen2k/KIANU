@@ -1,0 +1,171 @@
+\chapter{Two entities}
+\label{ch:14}
+\chapterlead{The demonstration the book exists to show. Two organisations register an agent
+each; one assigns an action over one consignment to the other's agent; the operation passes a
+four-leg check; a skill is gained and a scope narrowed in separate entries; a key is rotated;
+and the check refuses three things in a row. This chapter walks the nine entries and the five
+verdicts.}
+
+\section{The cast and the chain}
+\idx{demonstration}\idx{kianu-reference}
+Two organisations, each with one agent. The first is Kestrel Freight and its agent is called
+kestrel-114; the second is Orinoco Clearing and its agent is orinoco-9. Both labels are
+labels: the identities are hashes of keys generated when the demonstration ran, and the ones
+recorded for this edition are \code{ki1:40ec288c5217670d940841ac805d944dfb49bbeb} for
+kestrel-114 and \code{ki1:2d194b463913161592832d2756513a36c95d7a51} for orinoco-9 \src{47}.
+
+The record is a chain called \code{kianu-reference} with nine entries. The command is
+\code{python3 -m kianu demo}; the test suite exercises the same path and thirty checks pass
+against it \src{46}\src{47}. Every run generates new keys, so the identifiers in this chapter
+belong to the run recorded in the repository's transcript and not to the next reader's run.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.055\textwidth}P{0.11\textwidth}P{0.16\textwidth}Y@{}}
+\toprule
+\textbf{seq} & \textbf{type} & \textbf{agent} & \textbf{what the entry states} \\
+\midrule
+0 & register & kestrel-114 & key \code{023c75...}, commitment \code{8ab9eb...} to its successor \\
+1 & register & orinoco-9 & key \code{02ce1f...}, commitment \code{a97741...} to its successor \\
+2 & claim & kestrel-114 & skills [freight.book], scope [consignment/*] \\
+3 & claim & orinoco-9 & skills [customs.file], scope [consignment/*] \\
+4 & claim & kestrel-114 & assignment: customs.file to orinoco-9 over consignment/C-4417 \\
+5 & claim & orinoco-9 & skills [customs.file, customs.brokerage] \\
+6 & claim & kestrel-114 & scope [consignment/bookings/*], assignment to consignment/bookings/C-4417 \\
+7 & claim & orinoco-9 & scope [entry/*] \\
+8 & rotate & kestrel-114 & new key \code{023239...}, the statement committed at seq 0 \\
+\bottomrule
+\end{tabularx}
+\caption{The nine entries of the recorded run.}
+\label{tab:14-entries}
+\end{table}
+
+\section{The five verdicts}
+\idx{live check}\idx{reason code}
+Five operations are checked, all at the position that was current when each was made. The
+reader should read the table as a map of the protocol: the first line is the scheme working;
+the next three are three different ways of stepping outside it; the last is the new key
+doing what the old key could not.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.055\textwidth}Y P{0.20\textwidth}@{} }
+\toprule
+\textbf{op} & \textbf{what it is} & \textbf{verdict} \\
+\midrule
+op1 & orinoco-9 performs customs.file on consignment/C-4417, delegated by kestrel-114, at seq 4
+& \code{OK}, all four legs \\
+op2 & the same operation at seq 6, after kestrel-114 replaced the assignment & \code{grant_missing} \\
+op3 & the same resource inside the new grant, after orinoco-9 narrowed its own scope to
+\code{entry/*} & \code{outside_scope} \\
+op4 & kestrel-114 acting at seq 8, signed by the key the rotation superseded & \code{key_superseded} \\
+op5 & kestrel-114 acting at seq 8, signed by the key the rotation produced & \code{OK} \\
+\bottomrule
+\end{tabularx}
+\caption{The five operations and their verdicts, as the run prints them.}
+\label{tab:14-verdicts}
+\end{table}
+
+Read as a map, the table is also a map of who can change what. In op2 the delegator changed its assignment, so the grant leg failed. In op3 nobody changed the grant; the actor narrowed the boundary it had drawn around itself, so the scope leg failed. In op4 the actor's key changed and its old signature was no longer the actor's to make. Three different parties or instruments, three different legs, three different words: the protocol's vocabulary separates what a token design would report as a single refusal \src{47}.
+
+\section{The walk}
+\idx{delegation}\idx{narrowing}
+Steps one to three are the record being written. Two registrations give the chain its two
+geneses; two claims give each agent a skill and a scope; a third claim from kestrel-114 makes
+the assignment. From there the transcript reads as follows.
+
+\begin{record}
+4. orinoco-9 performs the delegated operation
+  op1  OK            key_current=yes claim_current=yes grant_current=yes in_scope=yes
+       actor orinoco-9, delegator kestrel-114, seq 4
+
+5. orinoco-9 files a claim adding a skill
+  seq 5  claim     orinoco-9    skills [customs.file, customs.brokerage]
+  a verifier reading the record at seq 3 and at seq 5 sees:
+    {"skills": {"after": ["customs.brokerage", "customs.file"], "before": ["customs.file"]}}
+  op1 is unchanged: read at seq 4 it still passes
+\end{record}
+
+Two things in that excerpt are the chapter's whole argument. The first is that the verifier
+detects the new skill by reading the record at two positions, with nobody notifying it. The
+second is that the detection does not invalidate the operation that was already checked: op1
+is read at the position it was made under, and a later claim does not rewrite it. That is the
+third rule doing its work \src{45}.
+
+The two narrowings follow, and they fail at two different legs, which is the part of the
+demonstration a reader should read twice:
+
+\begin{record}
+6. two narrowings
+   a. kestrel-114 narrows its scope and the assignment
+  seq 6  claim     kestrel-114  scope [consignment/bookings/*]
+          assignment narrowed to consignment/bookings/C-4417
+  op2  grant_missing key_current=yes claim_current=yes grant_current=no in_scope=no
+       no current assignment of customs.file over consignment/C-4417 to ki1:2d194b46...
+
+   b. orinoco-9 narrows the scope in its own claim
+  seq 7  claim     orinoco-9    scope [entry/*]
+  op3  outside_scope key_current=yes claim_current=yes grant_current=yes in_scope=no
+       consignment/bookings/C-4417 is outside the scope claimed at seq 7
+\end{record}
+
+In case a the delegator withdrew the reach and the grant leg failed. In case b the grant stood
+and the actor's own claim no longer covered the resource, so the check failed at the scope
+leg. Both are narrowings; both are detected; and a design that merged the two legs would
+report the same word for both and hide the difference between \emph{your authority was taken
+away} and \emph{you no longer say you do this} \src{46}\src{47}.
+
+One counterfactual is worth stating, because it is the clearest form of the fourth leg. The same operation that op1 passes would have failed if it had been made at position 3, before kestrel-114 filed the assignment: the actor's claim would have carried the action, the actor's scope would have covered the consignment, and the grant would have been missing. The run does not print that line --- it checks op1 at the position it was made under, which is the point --- and the book states it as an inference from the entries rather than as a recorded verdict. A reader who wants the line can produce it in one command, and a reader who wants to see that the protocol refuses an operation made a moment too early can read the fold at position 3 and see that the assignment is not in it \src{46}.
+
+\section{The rotation and the attack}
+\idx{rotation}\idx{tampering}
+At seq 8 kestrel-114 rotates to the key it committed to at position 0. The transcript then
+puts the old key and the new one through the same check:
+
+\begin{record}
+7. kestrel-114 rotates to its pre-committed key
+  seq 8  rotate    kestrel-114  new key 0232391b41507f22...
+  the key before the rotation tries to act at seq 8:
+  old  key_superseded key_current=no claim_current=no grant_current=no in_scope=no
+  the key current after the rotation acts at seq 8:
+  new  OK            key_current=yes claim_current=yes grant_current=yes in_scope=yes
+
+8. the record is attacked
+  verify the chain as it stands: True
+  an entry altered in place is refused: entry hash does not match its contents
+  a claim appended with the key the rotation superseded is refused:
+    seq 9 is signed by a key that is not current
+\end{record}
+
+The two refusals are not consequences of the check; they are consequences of the fold. An
+entry altered in place fails its own digest, before any signature is looked at. A claim
+appended by the superseded key fails the fold's rule that every entry must be signed by the
+key current at its position, so it never reaches a view and never reaches a check \src{46}.
+
+\begin{findingbox}[Observed: what the recorded run shows]
+Two agents registered with keys of their own; a delegated operation passing four legs at the
+position it was made under; a skill gained and a scope narrowed, each in its own entry and
+each visible to a verifier reading two positions; a key rotated to a successor committed nine
+entries earlier; and four refusals --- a withdrawn grant, a narrowed scope, a superseded key,
+and a tampered entry \src{47}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} Nine entries are not a market, and five verdicts are not a trial.
+What the run shows is that the five rules can be written down as a schema, implemented in a
+few hundred lines, and read back by a verifier that has only the record and the operation.
+
+\textbf{The decision.} A reader who wants to see whether the protocol is implementable should
+run the demonstration and then modify it: narrow a scope, rotate a key, try to write with the
+old one. A reader who wants to know whether it is adoptable has to look elsewhere, because the
+demonstration is silent on that.
+
+\textbf{What would change it.} A demonstration on a real chain, with the chain's own address
+form, its fee and its finality, would replace the single largest assumption in this chapter.
+A second implementation, written from the specification alone, would test whether the
+canonical form and the fold were described clearly enough.
+
+\textbf{The limit.} The keys are generated on one machine and kept in one file; the chain is a
+file of lines; the adversary is a test rather than a party. Chapter 15 states these limits in
+full.
+\end{decisionbox}

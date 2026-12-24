@@ -1,0 +1,26 @@
+# LaTeX intermediates
+source/*.aux
+source/*.idx
+source/*.ind
+source/*.ilg
+source/*.log
+source/*.out
+source/*.toc
+source/*.fls
+source/*.fdb_latexmk
+source/*.lof
+source/*.lot
+source/main.pdf
+source/cover_front.pdf
+source/cover_back.pdf
+source/_*
+
+# generated previews
+preview/
+
+# Python
+__pycache__/
+*.pyc
+
+# build-time values, rewritten on every build
+source/generated.tex

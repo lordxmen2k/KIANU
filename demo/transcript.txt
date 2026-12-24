@@ -1,0 +1,63 @@
+KIANU reference implementation of ASAIOVP
+record: kianu-reference, one append-only chain, two agents
+
+1. two entities register an agent each
+  seq 0  register  kestrel-114  ki1:40ec288c...  key 023c75750dd7d0f9...  commit 8ab9eb9854e2...
+          kestrel-114 is ki1:40ec288c5217670d940841ac805d944dfb49bbeb
+  seq 1  register  orinoco-9    ki1:2d194b46...  key 02ce1f6f168ce3b0...  commit a9774171f636...
+          orinoco-9 is ki1:2d194b463913161592832d2756513a36c95d7a51
+
+2. each agent files its first claim
+  seq 2  claim     kestrel-114  skills [freight.book]  scope [consignment/*]
+  seq 3  claim     orinoco-9    skills [customs.file]  scope [consignment/*]
+
+3. kestrel-114 assigns one action over one consignment to orinoco-9
+  seq 4  claim     kestrel-114  assignments +customs.file -> ki1:2d194b46... over consignment/C-4417
+  the record stands at seq 4; the operation will be read at that position
+
+4. orinoco-9 performs the delegated operation
+  op1  OK            key_current=yes claim_current=yes grant_current=yes in_scope=yes
+       actor orinoco-9, delegator kestrel-114, seq 4
+
+5. orinoco-9 files a claim adding a skill
+  seq 5  claim     orinoco-9    skills [customs.file, customs.brokerage]
+  a verifier reading the record at seq 3 and at seq 5 sees: {"skills": {"after": ["customs.brokerage", "customs.file"], "before": ["customs.file"]}}
+  op1 is unchanged: read at seq 4 it still passes
+
+6. two narrowings
+   a. kestrel-114 narrows its scope and the assignment
+  seq 6  claim     kestrel-114  scope [consignment/bookings/*]
+          assignment narrowed to consignment/bookings/C-4417
+  op2  grant_missing key_current=yes claim_current=yes grant_current=no in_scope=no
+       no current assignment of customs.file over consignment/C-4417 to ki1:2d194b463913161592832d2756513a36c95d7a51
+
+   b. orinoco-9 narrows the scope in its own claim
+  seq 7  claim     orinoco-9    scope [entry/*]
+  op3  outside_scope key_current=yes claim_current=yes grant_current=yes in_scope=no
+       consignment/bookings/C-4417 is outside the scope claimed at seq 7
+       the grant is in the record and current; the agent's own claim no
+       longer covers the resource, so the operation is refused at that leg
+
+7. kestrel-114 rotates to its pre-committed key
+  seq 8  rotate    kestrel-114  new key 0232391b41507f22...
+          the successor statement was signed before it was needed and its
+          commitment was carried in seq 0; the hash matches the entry
+  the key before the rotation tries to act at seq 8:
+  old  key_superseded key_current=no claim_current=no grant_current=no in_scope=no
+       the signing key is not the key current at seq 8
+  the key current after the rotation acts at seq 8:
+  new  OK            key_current=yes claim_current=yes grant_current=yes in_scope=yes
+
+8. the record is attacked
+  verify the chain as it stands: True
+  an entry altered in place is refused: entry hash does not match its contents
+  a claim appended with the key the rotation superseded is refused: seq 9 is signed by a key that is not current
+
+summary
+  op1  delegated operation, at its own position       pass
+  op2  the same operation, grant withdrawn            grant_missing
+  op3  an operation inside the grant, outside scope   outside_scope
+  op4  an operation signed by the superseded key      key_superseded
+  op5  an operation signed by the current key         pass
+  entries in the record: 9
+  chain verifies: True

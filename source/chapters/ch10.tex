@@ -1,0 +1,137 @@
+\chapter{Mortality}
+\label{ch:10}
+\chapterlead{The hardest rule. Rotation is pre-committed and there is no recovery: losing the
+key ends the identity. This chapter states what recovery does in the field, makes the
+argument for removing it, and then states the cost at population scale without softening it.}
+
+\section{What recovery does in the field}
+\idx{recovery}\idx{custodial rotation}\idx{handover}
+Every design the survey read has a way back from a lost key, and the ways differ more than
+their purpose. The autonomic identifier keeps recovery paths in its architecture: its
+specification names surprise-quantum-attack recovery and custodial rotation among its devices
+\src{7}. The self-owning agent draft provides a recovery mechanism and a liveness switch
+\src{11}. The enterprise stack recovers by re-issuing: a sponsor that can issue a credential
+can issue another \src{36}. A token that expires in minutes needs no recovery at all, because
+the next issuance is the recovery \src{31}.
+
+It is worth seeing what those four have in common. In each case the ability to restore the
+identity lives with somebody other than the current key: a quorum of witnesses, a custodian, a
+sponsor, an authorisation server. Recovery is an authority, and the authority is the design's
+admission that the key is not the identity. The protocol's fourth rule refuses the admission.
+
+\section{The rule, and the argument for it}
+\idx{mortality}\idx{sovereignty}
+The rule in one sentence: rotation is pre-committed to a successor the holder chose in advance,
+and nothing else changes the key. There is no entry type that restores, no custodian who signs
+and no quorum that votes.
+
+The argument is in three parts and they are of different kinds. The first is a matter of
+meaning. If somebody else can restore the key, then the identity is not the key; it is a
+relationship with that somebody, and the record is a record of a relationship rather than of a
+holder. That is a coherent design --- it is the field's design --- but it is a different
+claim, and a protocol that made it would have to say who the somebody is, because everything
+that follows (who may freeze, who may transfer, who may be compelled) follows from that name.
+Saying nothing about the somebody while relying on them is the usual way a design acquires an
+unwritten authority.
+
+The second is a matter of security. A recovery path is a path that can be taken by a party who
+is not the holder, and any such path is an attack surface aimed at the name. The thief who
+cannot rotate (rule 4) would love to file a recovery; the custodian who can rotate is a
+custodian who can be bribed, compelled or phished. The autonomic identifier's own pre-rotation
+scheme exists to close the theft path; a recovery path reopens it, by design, to a different
+attacker. In a design whose whole claim is that nobody stands behind the name, the custodian
+would be the single largest thing a reader of a record could not see.
+
+The third is a matter of accountability, and it is the argument this book finds strongest. A
+name that cannot be taken is a name whose holder's accountability rests on the record alone.
+If the identity could be restored, every question about who did what would have a second
+answer: the party who could have restored it. The record's claim is that a signature is the
+whole of the authorship --- this key signed this at this position --- and recovery makes that
+claim untrue without making it false.
+
+\begin{findingbox}[Observed: what mortality buys]
+A name that theft cannot transfer, because the successor was committed in advance; a record
+whose authorship has one answer, the key at the position, with no custodian behind it; and a
+clear question of liability that ends where the key ends. The cost is that the identity has a
+death: a lost key is a closed door, and the record has no entry type that opens it \src{7}\src{11}\src{45}.
+\end{findingbox}
+
+\section{What it costs, and who pays}
+\idx{key loss}\idx{abandonment}
+The cost is not abstract and it is not borne evenly. Three parties pay it.
+
+The first is the careless deployer. Keys are lost: a laptop is wiped, a container is rebuilt
+without its volume, a cloud instance is terminated. In a sponsored design that is an afternoon
+and a support ticket; here it is an ended identity and a record that stays readable. The
+reference implementation keeps a single key pair and a pending successor in one small file
+\src{46}, and a real deployment writing a claim a day to a chain will hold a key on a
+long-running host --- exactly the circumstance in which keys go missing.
+
+The second is the abandoned record. A registry of agents that is public, permanent and mortal
+is a registry with a death rate, and a chain of claims about agents that no longer exist is a
+chain with abandoned records in it. The protocol has no way to close an abandoned record, and
+it cannot even mark one: a record whose holder stopped signing is indistinguishable, in the
+record, from a record whose holder has been silent. A verifier that reads such a record is
+reading a claim that nobody is currently willing to stand behind, and it pays for that in
+the only currency a check has: a judgement it has to make itself.
+
+The third is the population. Research identity is hard at population scale. The largest
+registry's numbers are a reminder of what a population looks like without an admin: 67 of ten
+thousand identities exposed a service record, ten wallets held 51.4 per cent of them, and
+only 3, 4 and 15 per cent of registrations across three chains resolved to a live endpoint
+\src{4}\src{24}. A protocol that makes key custody the whole security model should expect
+the abandonment rate to be a property of the record, not an exception to it.
+
+\section{The paths the protocol does not take}
+\idx{succession}\idx{quorum}
+Three middle paths were considered in the design conversation and none is in the rules. It is
+worth stating each and why it was not taken, because a reader who wants recovery will look
+for them.
+
+A pre-committed succession held by a third party --- a key in escrow that can rotate in a
+named emergency --- gives a recoverable identity, and it does so by making the third party and
+the holder jointly authoritative. That is a coherent design. It is not this one: the fourth
+rule says the successor is committed by the holder and published by the holder, and a holder
+who has lost the key cannot publish. The specification therefore has no such entry, and its
+implementation's tests assert that an unknown type is refused \src{47}.
+
+A quorum that can rotate on proof of loss is the autonomic identifier's notarial device
+\src{7}. It, too, is coherent, and it needs witnesses with a reputation to lose, which is a
+different architecture from one named public chain.
+
+A hardware-held key does not restore anything; it reduces the rate of loss. It is compatible
+with the protocol and is a deployment question, and it does not touch the rule.
+
+What the protocol chooses, then, is not the absence of care but a particular place to put it:
+in custody, before the key is lost, rather than in a recovery after it is. That is a harder
+instruction to follow than to read, and a reader deciding whether to use the protocol should
+weigh it as a cost.
+
+\begin{caveatbox}[Bound: mortality and theft are two different problems]
+Pre-commitment makes a stolen key useless for taking the name; it does not make a stolen key
+useless. A thief who holds the current key can sign claims until the holder rotates, and the
+record will keep them because rule 3 makes every entry an entry. The honest statement is that
+rule 4 limits the theft to the period before rotation and does not undo what was written in
+it, and that the protocol has no mechanism for undoing it \src{45}.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} Mortality is a rule with a cost that falls on careless deployers, on
+abandoned records and on a population unused to holding keys. It buys a name that theft
+cannot transfer and a record with one author per entry.
+
+\textbf{The decision.} A deployment that cannot guarantee custody of a key over the life of
+its record should not use this protocol; a deployment that can should consider the alternatives
+in Chapter 16 before doing so, because the alternatives price the same risk differently rather
+than removing it.
+
+\textbf{What would change it.} A recovery design that cannot be taken by a party who is not
+the holder --- for instance a successor held by a party with a duty that is itself verifiable in
+another record --- would remove the sharpness of the rule without touching rules 1 to 3.
+Evidence from a live record of an abandonment rate low enough that mortality is a design choice
+rather than a public hazard would weaken the third argument.
+
+\textbf{The limit.} This chapter makes the argument for the rule and states its cost. It does
+not show what a real population's loss rate would be, because no such population has yet
+written claims in this form.
+\end{decisionbox}

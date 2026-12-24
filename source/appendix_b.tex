@@ -1,0 +1,100 @@
+\chapter{The record in nine fields}
+\label{app:schema}
+\markboth{Appendix B. The record in nine fields}{}
+
+The specification of the record fits on two pages, which is the point of the schema. This
+appendix is the reference form of it: the fields, the three bodies, the canonical form, the
+fold, and the four legs. It restates \code{SPEC.md} in the repository at row 45 of the ledger.
+
+\section{The entry}
+
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}P{1.15cm}P{1.9cm}P{5.6cm}@{}}
+\toprule
+\textbf{Field} & \textbf{Type} & \textbf{Meaning} \\
+\midrule
+\endhead
+\code{v} & integer & version, 1; an unknown version is refused \\
+\code{chain} & string & the named record the entry belongs to \\
+\code{seq} & integer & the position in the chain, from 0 \\
+\code{prev} & 64 hex & the digest of the entry at position seq - 1; sixty-four zeros at 0 \\
+\code{type} & string & register, claim or rotate \\
+\code{agent} & string & the identity, \code{ki1:} and forty hex characters \\
+\code{body} & object & the statement, in the form its type gives it \\
+\code{sig} & object & key, alg, value: the compressed public key, \code{secp256k1-sha256}, the signature \\
+\code{hash} & 64 hex & sha256 of the entry without this field \\
+\bottomrule
+\end{longtable}
+}
+
+\section{The three bodies}
+
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}P{1.3cm}P{7.4cm}@{}}
+\toprule
+\textbf{Type} & \textbf{Body} \\
+\midrule
+\endhead
+register & \code{\{key, commit\_next\}} --- the first entry of the agent; signed by the key it names \\
+claim & \code{\{claims: \{skills: [...], assignments: [...], scope: [...]\}\}} --- a full statement, never a difference \\
+rotate & \code{\{key, statement, statement\_sig, commit\_next\}} --- statement is \code{\{agent, kind: "rotate", key\}}, signed by the previous key \\
+\bottomrule
+\end{longtable}
+}
+
+An assignment reads \code{\{action, to, resource, scope\}}. There is no fourth type; an
+unknown type is refused. In particular there is no type that restores a lost key.
+
+\section{The two digests}
+
+The canonical form is UTF-8 JSON with keys sorted and no insignificant whitespace. Writing
+u(e) for the entry without sig and hash, and a for the algorithm name
+\code{secp256k1-sha256}:
+
+\begin{record}
+sig.value = ECDSA_a( sig.key , canonical( u(e) ) )
+hash      = sha256( canonical( u(e) ) || sig )
+\end{record}
+
+The first line is the signature over the eight remaining fields; the second is the digest
+over those fields together with the signature, which is why an altered entry fails its digest
+before any signature is examined.
+
+\section{The fold}
+
+For one agent, over the entries up to a position \code{seq}: check the shape of every entry;
+take the key and the commitment from a \code{register}, which must be the agent's first entry;
+check that a \code{claim} is signed by the key current at its position, and take its claims;
+check that a \code{rotate} is signed by the key current at its position, that the statement
+names this agent, that its key is the new key, that the digest of the signed statement equals
+the commitment carried since the previous key-bearing entry, and that the statement's own
+signature verifies under the previous key; then take the new key and the new commitment. A
+view is the result: agent, position, key, commitments, skills, assignments, scope.
+
+\section{The four legs}
+
+{\small
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}P{1.9cm}P{6.0cm}@{}}
+\toprule
+\textbf{Leg} & \textbf{Predicate, and the reason on failure} \\
+\midrule
+\endhead
+key\_current & \code{op.key} = view.key at \code{op.seq} and the signature verifies; else \code{key\_superseded} or \code{bad\_signature} \\
+claim\_current & \code{op.action} in the actor's skills; else \code{claim\_missing} \\
+grant\_current & if delegated: an assignment in the delegator's view with the action, the actor as \code{to}, a resource pattern covering \code{op.resource}, and a scope pattern covering it; else \code{grant\_missing} or \code{outside\_grant\_scope} \\
+in\_scope & some pattern in the actor's own scope covers \code{op.resource}; else \code{outside\_scope} \\
+\bottomrule
+\end{longtable}
+}
+
+\section{The reference implementation}
+
+The package is \code{kianu}, with the canonical form in \code{canonical.py}, keys in
+\code{keys.py}, the entry in \code{record.py}, the agent and its pre-signed rotation in
+\code{agent.py}, the fold in \code{view.py}, the four legs in \code{check.py} and a command
+line in \code{cli.py}. The demonstration is \code{demo/two_entities.py} and the tests are
+\code{tests/test_kianu.py}, thirty checks of which half assert what the record refuses
+(row 47).

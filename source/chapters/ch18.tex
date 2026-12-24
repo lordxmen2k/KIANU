@@ -1,0 +1,113 @@
+\chapter{The engineer's case}
+\label{ch:18}
+\chapterlead{The third seat. This chapter is the engineer's: the fee regime, the finality of
+positions, the cost of folding a chain per check, custody at population scale, and what the
+empirical record of open registries says will happen to this one.}
+
+\section{The fee regime}
+\idx{fee regime}\idx{gas price}
+A record that changes on every change is a record that pays on every change. On 24 December
+2026 a compact write cost cents at 0.080 gwei: a calculator priced 300,000 gas at $0.038 and
+1,200,000 gas at $0.150 \src{32}. The 2026 average reported in October was 0.29 gwei \src{33},
+and the ecosystem's own account noted standard gas near 0.15 gwei in May \src{34}. Those
+figures are the engineer's argument in both directions: they make the design cheap today and
+they make its cost a variable that nobody designing the schema controls.
+
+The sharper version of the argument is about frequency, not price. In this protocol a scope
+narrowing is an entry; a skill gained is an entry; a rotation is an entry. A busy agent that
+narrows twice a week for a year writes a hundred entries, and a design that requires an entry
+for every change has made a promise that depends on a market it does not control. A
+directory with a database does not pay for a change; it pays for a server. The engineer's
+question is which of those bills is easier to predict.
+
+\section{Finality, and what a position means across a reorganisation}
+\idx{finality}\idx{reorganisation}
+The last two chapters treated a position as if it were an immutable index. It is not, on any
+chain that reorganises. If the chain rearranges, a position that meant one entry at the time
+of a check may mean another one later, and a verifier that recorded only an integer has
+recorded something that can silently change.
+
+This is a real defect in the reference formulation, not a hypothetical one. A deployment must
+bind a check to something a reorganisation cannot move: the block's own digest alongside the
+position, or a chain that does not reorganise. The specification's operation carries a
+position and nothing else \src{45}, and the implementation follows it \src{46}. A reader who
+wants to find the first thing to change in this specification has found it.
+
+\section{The cost of folding}
+\idx{fold}\idx{verification cost}
+Every check folds the actor's entries, and for a delegated operation the delegator's too. The
+fold is linear in the length of the record; a verifier making a thousand checks on a chain of
+ten thousand entries has a thousand linear walks ahead of it. The reference implementation is
+written for reading and makes no claim beyond it \src{46}.
+
+There are three well-known ways out and the protocol has none of them. A lightweight client
+can follow only the headers and ask for proofs; a transparency-log design uses inclusion and
+consistency proofs so that a verifier checks one proof per entry rather than a whole chain
+\src{16}; and a state commitment --- a single digest that commits to the view at a position
+--- would let a verifier check a view against one digest. The protocol borrows the
+append-only log from the third of those traditions and not the proofs. An engineer will note
+that the parts exist and that the specification chose not to use them.
+
+The obvious answer to the cost of folding is to cache. A verifier that keeps the view it computed at a position and adds the new entries to it turns a linear walk per check into an increment, and a deployment with a busy agent would do exactly that. The engineer should note what the cache costs: a cached view is a reading of a record at a moment, and a verifier that serves a check from a cache has decided that the cache is still the record. That is a reasonable decision and it is a trust decision, which is the point since Chapter 7. A verifier that caches and does not say so has moved the authority of the check from the chain to its own memory, silently. A cache that records the position it read and re-reads anything after it is a cache that keeps the property \src{46}.
+
+\section{Custody, and the demographic question}
+\idx{key custody}\idx{abandonment}
+The engineer's fourth argument is the one no amount of schema can answer. Keys are lost. The
+reference keeps a key pair and a pending successor in one small file, which is convenient to
+read and would be reckless to run; a real deployment would separate the two, and separating
+them does not make the loss rate zero.
+
+The registry's own numbers are the demographic prediction. Ten thousand identities, 67 service
+records, 51.4 per cent of the identities in ten wallets, and 3, 4 and 15 per cent of
+registrations across three chains resolving to a live endpoint \src{4}\src{24}. If those are the
+numbers for a registry whose entries cost a transaction and whose keys need no special
+custody, they are the base rate for a registry whose keys must be kept for ever.
+
+The engineer's conclusion is uncomfortable for this book: the protocol's rules are coherent
+and its demographic projection is poor. Chapter 10 argued that mortality is a choice worth
+making; this chapter records that the population may not be able to make it.
+
+The engineer would keep the schema. That is the last thing to say and it is the most important for anyone reading this chapter as a rejection. Nine fields, a canonical form, a snapshot claim, a pre-committed statement and a four-leg check are a description of a verifiable claim record rather than a description of this particular chain or this particular policy. The objections here are about where the record is written, what proves it, and who is paid to keep it; they are not about the record's shape. A team that disagreed with every argument in Part III could still build this object, and a team that agreed with all of them could still fail to get a chain to carry it \src{45}\src{46}.
+
+\section{The empirical record of open registries}
+\idx{placeholder}\idx{review}
+The fifth argument is the one the two studies make directly. An open registry fills with what
+is cheap to write. Of ten thousand identities, 19 combined the four things the registry
+cared about \src{4}. Across three chains, the majority of reviewers were classified as
+coordinated \src{24}.
+
+This protocol's answer is that its record is smaller and its check is tighter: four fields,
+and a verifier who refuses any of them gets a reason code. That is a real difference. The
+question an engineer should ask is whether a field that is cheap to write will be filled with
+claims that are cheap to make: a skill string costs cents and nothing in the protocol checks
+it, so a record of self-asserted skills is a record of self-asserted skills. The protocol's
+own answer --- that a verifier reads a record only for an agent it has reason to deal with,
+and judges the entries --- is an argument about the verifier's judgement rather than about the
+protocol's rules.
+
+\begin{findingbox}[Observed: the five engineering objections]
+A fee regime the schema does not control; a position that a reorganisation can move; a fold
+that is linear per check with no inclusion proof; a custody burden the demographic record
+suggests the population cannot carry; and a record whose cheapest fields will fill with
+cheap claims \src{4}\src{16}\src{24}\src{32}\src{45}.
+\end{findingbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The engineering case is not that the protocol cannot be built. It is
+that four of its properties depend on conditions outside it --- a chain's stability, its
+price, its proofs, a population's custody habits --- and that the fifth is a property of its
+content.
+
+\textbf{The decision.} An engineer putting this in production should add a block digest to the
+position, an inclusion proof for the entry it relies on, and a policy at the verifier that
+says which claims are checked and how. None of those changes the rules; all three are
+needed.
+
+\textbf{What would change it.} A chain with finalised positions and cheap writes, or a proof
+format that a verifier could check in one call, would remove two of the five objections. A
+deployment that stayed alive for years at a loss rate below one per cent would refute the
+fourth.
+
+\textbf{The limit.} This chapter is an objection, not a design. The additions it recommends
+are outside the specification, and the book has not tested them.
+\end{decisionbox}

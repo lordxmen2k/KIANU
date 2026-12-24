@@ -1,0 +1,128 @@
+\chapter{The live check}
+\label{ch:13}
+\chapterlead{The fifth rule in its working form. This chapter states what an operation is,
+walks the four legs of the check and the reason each one fails, and says what the check needs,
+what it writes, and what it cannot see.}
+
+\section{An operation}
+\idx{operation}\idx{delegation}
+An operation is six things and a signature: the actor's identity, an action, a resource, an
+optional delegator, the position in the record it is made under, and a signature by the
+actor's key over the canonical form of those five \src{45}.
+
+An action is a string the parties agree on --- \code{customs.file}, or \code{freight.book} ---
+and the protocol gives it no structure. A resource is a string, and scope patterns are matched
+against it with the wildcard convention the implementation takes from the standard library:
+\code{consignment/*} covers \code{consignment/C-4417}, and \code{consignment/bookings/*}
+whose prefix is longer does not. A delegator is an agent's identity when the operation is done
+on behalf of another agent and absent when it is not.
+
+The position is part of the signed statement, and Chapter 12 said why. The signature is over
+\code{\{actor, action, resource, delegator, seq\}} in canonical form, so an operation cannot
+be replayed at a position where the record happens to say something more convenient.
+
+\section{The four legs}
+\idx{live check}\idx{reason code}
+The check reads the actor's view at the position the operation names, and the delegator's view
+at the same position if there is one. Then it asks four questions in order, and it returns on
+the first that fails, with a reason code and a sentence.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}P{0.31\textwidth}Y P{0.13\textwidth}@{}}
+\toprule
+\textbf{Reason} & \textbf{When it is returned} & \textbf{Leg} \\
+\midrule
+\code{key\_superseded} & the signing key is not the key current at that position & key \\
+\code{bad\_signature} & the key is current and the signature does not verify & key \\
+\code{claim\_missing} & the action is not in the actor's claim at that position & claim \\
+\code{grant\_missing} & delegated, and no current assignment covers this action and resource & grant \\
+\code{outside\_grant\_scope} & the assignment is current and its scope does not cover the resource & grant \\
+\code{outside\_scope} & the resource is outside the actor's own claimed scope & scope \\
+\bottomrule
+\end{tabularx}
+\caption{The six reasons a live check fails.}
+\label{tab:13-reasons}
+\end{table}
+
+The order of the four legs is not arbitrary, and the check's habit of returning on the first failure is a decision. Each reason names a different party's failure: \code{key\_superseded} and \code{bad\_signature} say the actor's signature is not the actor's to make at this position; \code{claim\_missing} says the actor never claimed this action; \code{grant\_missing} and \code{outside\_grant\_scope} say the delegator did not assign it, or assigned it less widely than the operation assumes; and \code{outside\_scope} says the actor's own boundary is narrower than the operation. A verifier that reported all four at once would be telling the actor which of its assumptions were wrong --- useful to an attacker probing the record, and no more useful to an honest party than the first failure. The implementation prints the four booleans of a pass and stops at the first false one of a failure, which is a shape that answers \emph{why} without answering \emph{what else} \src{46}. A pass has all four booleans true, and the implementation prints them so that a reader can see
+which leg failed rather than only that something did \src{46}:
+
+\begin{record}
+{
+  "checks": {
+    "claim_current": true,
+    "grant_current": true,
+    "in_scope": true,
+    "key_current": true
+  },
+  "detail": null,
+  "ok": true,
+  "reason": null
+}
+\end{record}
+
+\section{What the check needs, and what it writes}
+\idx{stateless}\idx{no receipts}
+The check needs two things: the entries of the chain, and the operation. It needs no state
+from a previous check, no session, no nonce and no cache; it asks the record rather than a
+server, and an implementation that caches a verdict is caching a reading of a record that may
+since have grown. It writes nothing: not a receipt, not a log line, not a mark on the agent's
+record.
+
+That is the fifth rule's last clause, and its consequence is worth being exact about. Nothing
+is recorded that an operation happened. A party that needs evidence has to keep it, and the
+protocol provides no place to put it. The reason is the same one that made the claim a
+snapshot: a record whose authority is that any stranger can read it cannot also be a record of
+events that only the parties know, because the two authorities would not be the same. The
+specification says it in one sentence: it defines what a verifier computes, not what a party
+must do with the answer \src{45}.
+
+\section{Both scopes bind}
+\idx{scope}\idx{attenuation}
+The two legs attached to the grant are worth separating, because a design that merged them
+would be a different protocol. When an operation is delegated, the grant must cover the
+resource inside the scope the delegator's assignment carries, and the actor's own claimed
+scope must cover it too \src{45}.
+
+A delegator therefore cannot widen an actor's reach: an exercise that some designs expect to
+work --- a principal granting an agent permission to do something the agent does not claim to
+do --- is refused here at \code{outside\_scope}. And an actor cannot act beyond what it says
+it does even when a delegator has authorised it. The implementation's tests make both cases
+visible, one by withdrawing a grant and one by narrowing the actor's own scope while the
+grant stands \src{47}.
+
+That choice is what turns a claim record into an authorisation without a token. In a
+token-based design the permission is a thing granted to the agent; here it is a boundary the
+agent draws around itself, and the live check compares an operation to the boundary the agent
+itself has published. An agent that wants to narrow can narrow in one entry, and every verifier
+on the next fold reads the narrower boundary \src{46}.
+
+A check that returns a verdict is not an authorisation. The function has no notion of a caller, a context or a policy, and it cannot: it is given entries and an operation and it returns four booleans, a reason and a sentence. Whether a pass means the action proceeds, and whether a failure means the action stops, is decided somewhere else by someone else. That is a weakness the book named in Chapter 7 and returns to because it is the most common thing a reader misreads: the check is the protocol's whole authority, and the protocol deliberately ends where the decision begins. A deployment built on it will therefore have two places a reviewer must read --- the record, and the policy of the party that acted on the record --- and the honest thing for such a deployment to do is to make the second one readable too \src{45}.
+
+\begin{caveatbox}[Bound: the check is a reading of a record, and a record can lie]
+If the record is wrong, the check is wrong with it. A key stolen before a rotation can sign
+claims that the check will accept until the rotation; a chain that reorganises can move a
+position; a claim can be false. Pre-commitment limits what a thief can do to the name and not
+what the thief can do with the key; the chain's own finality rules are outside this protocol
+and Chapter 9 states the dependency. The check's authority is over the record, not over the
+world.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The live check is four questions asked of a record at a position,
+answered yes or no with a reason for the first no. It is stateless, it writes nothing, and
+both the grant's scope and the actor's own scope bind.
+
+\textbf{The decision.} A party that needs an audit trail should keep its own record of the
+operations it checked, alongside the entries it read, and say that the two are different
+records. A party that needs an enforcement point should place one where the action is taken,
+and not pretend the check is one.
+
+\textbf{What would change it.} A proof that a check was performed, held by the verifier,
+without writing on the agent's record, would change the no-receipt rule from a renunciation
+into a design choice with a second option.
+
+\textbf{The limit.} These four legs define a permission, nothing more. What the check shows
+on a real record is the next chapter's transcript.
+\end{decisionbox}

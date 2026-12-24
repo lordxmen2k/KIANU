@@ -1,0 +1,132 @@
+\chapter{The key log and pre-rotation}
+\label{ch:06}
+\chapterlead{Two of the five rules are a key history and a commitment about the future. This
+chapter reads the key event log and the pre-committed rotation it inherits from KERI, states
+the mechanism this protocol uses to carry it into a chain that no witness vouches for, and
+names the one thing the protocol removes.}
+
+\section{The log as the authority}
+\idx{key event log}\idx{append-only log}\idx{merkle proof}
+An append-only log is the oldest answer to a question a key needs answered: which key was
+current at the time this signature was made, and who says so? A certificate answers it by
+asking a third party to have signed; a chain answers it by asking every node; a log answers it
+by making the history itself checkable.
+
+KERI's key event log is the most complete design for keys. The identifier commits to the first
+key; every later event chain-hashes to the one before it; and a reader who has the log computes
+the current key and the key at any past position without asking anybody \src{7}. Certificate
+Transparency has done the equivalent for certificates since 2013, with the addition of proofs
+that a given entry is included and that two versions of the log are consistent --- the
+inclusion proof says an entry is in a tree, and the consistency proof says the tree a reader
+saw yesterday is a prefix of the tree it sees today \src{16}. The second of those is what
+makes a log more than a list: it lets a reader catch a log that has rewritten its own history.
+
+\begin{findingbox}[Observed: what a log supplies]
+A chain-hashed, append-only history supplies the two properties a key needs: uniqueness, in
+that the history has one version at each position, and verifiability, in that any reader can
+recompute the current key and check a signature against the key at the position it was made
+under. Inclusion and consistency proofs extend that to a log whose operator may be dishonest
+\src{7}\src{16}.
+\end{findingbox}
+
+\section{Pre-commitment, and why it closes theft}
+\idx{pre-rotation}\idx{commitment}
+The device that makes rotation safe in a design without an administrator is a commitment made
+before it is needed. The holder of the current key creates a second key pair, signs a
+statement naming the second key, and commits the hash of that signed statement in the record.
+The signed statement is held and not published. When the time comes to rotate, the holder
+publishes the statement, and the record checks that what was published is exactly what was
+committed to, by the key that was current when the commitment was made \src{7}.
+
+The property that follows is the one the design is for: a thief who holds the current key
+cannot name a successor, because any successor it named would not match the commitment already
+in the log. The thief can do what the key can do --- sign claims until the legitimate holder
+rotates --- and it cannot take the name. KERI's specification calls the scheme a novel key
+pre-rotation scheme and presents it as the repair of PKI's rotation problem, and the survey's
+finding is that this part of ASAIOVP is KERI's \src{7}.
+
+\section{The mechanism in this protocol}
+\idx{commitment}\idx{rotation statement}
+The record here carries the device in two fields and one body. A \code{register} entry names
+the key and a \code{commit_next}, which is the hash of the signed rotation statement the agent
+has already made \src{45}. A \code{rotate} entry carries the statement, the signature over it,
+the new key, and the commitment the new key has made about the key after it. A reader folding
+the chain checks four things at every rotation, and the implementation's \code{fold} checks
+them in this order:
+
+\begin{enumerate}
+\item the entry is signed by the key current at that position;
+\item the statement names this agent and is a rotation;
+\item the statement's key is the key the entry names as the new one;
+\item the hash of the signed statement equals the commitment carried by the key-bearing entry
+before it, and the signature over the statement verifies under the previous key.
+\end{enumerate}
+
+The design decision inside those four checks is worth naming, because it is the kind of thing
+a reader of a specification only notices on the third reading. The signed statement is
+deliberately not a whole entry. A whole entry would have to name its position in the chain and
+the hash of the entry before it, and neither is known when the commitment is made, because
+claims may be filed between the commitment and the rotation. The statement therefore names
+only the agent, the kind and the new key; the entry that publishes it supplies the position;
+and the commitment binds the statement, not the entry. The reference implementation's tests
+include the case this rules out: a rotation to a key the agent never committed, which is
+refused at the fourth check \src{47}.
+
+\begin{record}
+register  { key, commit_next }        commit_next = sha256(signed statement)
+rotate    { key, statement, statement_sig, commit_next }
+          statement = { "agent": id, "kind": "rotate", "key": <new key> }
+\end{record}
+
+\section{What is removed, and what that costs}
+\idx{recovery}\idx{key custody}
+KERI's architecture contains recovery paths, and its specification names two of them among
+its devices: surprise-quantum-attack recovery and custodial rotation \src{7}. The rule here is
+that rotation is pre-committed and there is no recovery at all: a lost key ends the identity,
+and no entry type puts it back. The argument for that rule is Chapter 10's; what belongs here
+is its mechanical consequence, which is less obvious than it looks and cuts in two directions.
+
+The first consequence is that the successor key matters as much as the current one, and
+nobody has yet had to hold a key safely for a decade in order to keep a name. If the pending
+successor key is lost, the identity does not end immediately --- the current key still signs
+claims --- but it can never rotate, and when the current key is lost or retired the identity
+ends with it. Pre-commitment therefore creates a custody obligation that a recovery path would
+have absorbed. The reference implementation stores the pending successor in the same agent
+file as the current key, which is a demonstration convenience and not a recommendation: a real
+deployment would separate the two, because a thief who takes both takes the rotation as well
+\src{46}.
+
+The second consequence is that loss has to be thinkable at the moment of design. A registry of
+agents that is public, permanent and mortal is a registry with a death rate; a chain of claims
+about identities that no longer exist is a chain with abandoned records in it. The protocol
+has no mechanism for closing an abandoned record, and a reader who wants the record to stay
+readable should think of an ended identity as a record whose last key has stopped signing,
+which is a state the record can express and cannot distinguish from silence.
+
+\begin{caveatbox}[Bound: the commitment is only as good as the successor key]
+Pre-commitment closes the theft of a key, not the theft of both keys and not the loss of
+either. An agent that generates its successor on the same machine, stores it in the same file
+and backs it up to the same place has the appearance of pre-rotation and none of its
+protection. The rule is a rule about custody, and the specification states the rule while the
+implementation stores both keys beside each other \src{45}\src{46}.
+\end{caveatbox}
+
+\begin{decisionbox}[Decision box]
+\textbf{What this means.} The key history and the pre-committed rotation are KERI's devices,
+carried into a chain that no witness vouches for and a design that keeps no recovery path. The
+mechanism is two fields and a statement, and the subtlety is that the commitment binds a
+statement rather than an entry.
+
+\textbf{The decision.} A reader comparing this protocol to KERI should compare it on two
+points only: whether one named chain is an acceptable substitute for witnesses, and whether
+no recovery is an acceptable price for a name that theft cannot take.
+
+\textbf{What would change it.} A recovery path that does not let a thief rotate --- for
+instance a succession held by a party other than the holder --- would weaken the argument for
+rule 4 without touching rule 1. A demonstration that a single public chain cannot keep a key
+history honest under its own upgrade process would weaken rule 2.
+
+\textbf{The limit.} This chapter reads the mechanism and its failure modes; it does not make
+the argument for mortality. That is Chapter 10, and it is the hardest case the book has to
+make.
+\end{decisionbox}
