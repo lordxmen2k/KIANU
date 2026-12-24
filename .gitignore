@@ -19,6 +19,9 @@ source/_*
 preview/
 figures/*.png
 
+# the last build log
+build/_build.log
+
 # Python
 __pycache__/
 *.pyc

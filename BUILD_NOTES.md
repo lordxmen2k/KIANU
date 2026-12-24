@@ -95,8 +95,11 @@ history is
 
 - `7ac8dfb` (`7ac8dfbfac475f6ec3cbc647f6980ffca820ee58`): the complete edition ---
   specification, implementation, demonstration, twenty chapters, three appendices;
-- `bb897b7` (`bb897b7c8017af9fa7027ae345c967d276808422`): the two layout fixes listed
-  above and the collision check in the gate;
+- `bb897b7` (`bb897b7c8017af9fa7027ae345c967d276808422`): the two layout fixes and the
+  collision check in the gate;
+- `749aadd` (`749aadd7ae895f46a0de65d9f7017128104745c4`): the seventeen figures, the prose
+  that points at each of them, and the float rules that let a tall plate share a page with
+  text;
 - the commit that records the hash. It differs from the commit it names only in
   `\bookCommit` itself and in the rebuilt PDF; every other byte of the sources is the
   edition it cites.
