@@ -237,7 +237,7 @@ def fig11_anatomy():
 
 def fig13_gate():
     """The four legs of the live check, and the reason each one returns."""
-    h = 4.42
+    h = 4.62
     fig, ax = canvas(h)
     sans(ax, 0.26, h - 0.20, "THE LIVE CHECK RETURNS ON THE FIRST FAILURE")
     label(ax, 0.26, h - 0.52, "an operation: actor, action, resource, delegator, seq, signed",
@@ -258,7 +258,7 @@ def fig13_gate():
          ["outside_scope"]),
     ]
     bx, bw, bh = 0.94, 2.36, 0.60
-    ytop, step = h - 1.14, 0.78
+    ytop, step = h - 1.38, 0.78
     for i, (num, leg, q, reasons) in enumerate(gates):
         y = ytop - i * step
         box(ax, bx, y, bw, bh, fc=PANEL, ec=HAIR, lw=0.45)

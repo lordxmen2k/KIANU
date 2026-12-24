@@ -39,6 +39,9 @@ boxes in the text, and the safe area of every word on every page.
   generator, and the index entry was renamed.
 - Cover type offsets are in centimetres from the page edge (the trim is 15.24 x 22.86 cm), not
   in inches; the first layout overlapped and was rebuilt.
+- The gate plate (Figure 13.2) had its two intro lines drawn inside the first box: the stack
+  was set 0.24 in too high. Lowered to `h - 1.38` and the canvas raised to 4.62 in; the
+  intro now sits above the box with a clear margin.
 
 ## Cover
 
