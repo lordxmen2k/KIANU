@@ -103,6 +103,8 @@ history is
 - `749aadd` (`749aadd7ae895f46a0de65d9f7017128104745c4`): the seventeen figures, the prose
   that points at each of them, and the float rules that let a tall plate share a page with
   text;
+- `6e86c64` (`6e86c647181c6e6271391de8b3ae431c6cec4b29`): the gate plate's intro lines
+  lowered clear of its first box;
 - the commit that records the hash. It differs from the commit it names only in
   `\bookCommit` itself and in the rebuilt PDF; every other byte of the sources is the
   edition it cites.
