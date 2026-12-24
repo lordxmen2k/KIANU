@@ -4,7 +4,8 @@
 Checks: LaTeX errors, undefined references, overfull boxes above 25 pt, missing
 characters, the count of the word Warning in the log, trim size, embedded fonts, stray
 control sequences and '??' in the extracted text, the PDF outline against the table of
-contents, the decision-box count, and the safe area of every word on every page.
+contents, the decision-box count, the safe area of every word on every page, and whether any two
+words on a line have run into each other (a narrow table column overflowing a neighbour).
 """
 import pathlib
 import re
@@ -117,6 +118,35 @@ def check_pdf(pdf):
         if x0 < 4 or x1 > 428 or y0 < 4 or y1 > 644:
             bad.append("word outside the safe area on page %d: %r" % (page_no, line[-40:]))
             break
+
+    # Two words that collide sit inside the text block, so the safe-area test above
+    # cannot see them: a narrow table column overflows into its neighbour. Compare the
+    # boxes of words set on one line; an overlap beyond kerning tolerance is a defect.
+    words = {}
+    page_no = 0
+    for line in bbox.splitlines():
+        m = re.search(r'<page width="([0-9.]+)" height="([0-9.]+)">', line)
+        if m:
+            page_no += 1
+            continue
+        wm = re.search(r'<word xMin="([0-9.]+)" yMin="([0-9.]+)" xMax="([0-9.]+)" '
+                       r'yMax="([0-9.]+)">(.*)</word>', line)
+        if page_no == 0 or not wm:
+            continue
+        x0, y0, x1, y1, txt = wm.groups()
+        key = round((float(y0) + float(y1)) / 2)
+        words.setdefault((page_no, key), []).append((float(x0), float(x1), txt))
+    collisions = 0
+    for (pg, _), row in sorted(words.items()):
+        row.sort()
+        for a, b in zip(row, row[1:]):
+            if b[0] < a[1] - 1.2:
+                if collisions < 4:
+                    bad.append("words collide on page %d: %r into %r by %.1f pt"
+                               % (pg, a[2], b[2], a[1] - b[0]))
+                collisions += 1
+    if collisions > 4:
+        bad.append("%d collisions in all" % collisions)
     return bad, pages
 
 

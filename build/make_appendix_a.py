@@ -24,7 +24,7 @@ def brk(s):
             run.append(ch)
             continue
         if run:
-            out.append("{\\cjkfont %s}" % "".join(run))
+            out.append("{\\cjkfont %s}" % "\\allowbreak{}".join(run))
             run = []
         if ch == "_":
             out.append("\\_")
@@ -41,7 +41,7 @@ def brk(s):
         else:
             run_len = 0
     if run:
-        out.append("{\\cjkfont %s}" % "".join(run))
+        out.append("{\\cjkfont %s}" % "\\allowbreak{}".join(run))
     return "".join(out)
 
 

@@ -49,6 +49,18 @@ the idiom: Babylonian, a papyrus ground, cuneiform geometry. Plates are drawn in
 (`build/make_art.py`), no lettering; the type is set in `source/cover_front.tex` and
 `source/cover_back.tex`.
 
+## Two collisions the safe-area check could not see
+
+The finished PDF was clean on every gate and still had two places where words sat on top of
+one another, both inside the text block, so no margin test could see them. A pass over the
+word boxes from `pdftotext -bbox` found them: `claim_current` ran 5.1 pt into its neighbouring
+column in Table 7.1, and the CJK ledger title in Appendix A row 6 (17 characters, no space in
+it) ran 9.6 pt into the locator column. The widths were measured in the book's own fonts
+before changing anything --- `claim_current` 66.93 pt, `outside_grant_scope` 100.32 pt, text
+width 332.44 pt --- so the leg column is 0.215 of the text width, the reason column 0.315, and
+every CJK character in Appendix A now carries an `\allowbreak` after it. The collision test is
+now part of `verify.py`, so the build fails on the next one.
+
 ## The commit this edition cites
 
 `\bookCommit` in `source/identity.tex` is the short hash of the commit that holds the
