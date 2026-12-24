@@ -89,7 +89,9 @@ kianu --dir st verify
 Twenty chapters in six parts --- the position, what it inherits, the two departures, the
 record (including the demonstration read line by line), the case against, and the verdict ---
 with three appendices: the source ledger, the record in nine fields, and the recorded run.
-Facts date 24 December 2026.
+Seventeen figures carry the argument: the survey data drawn from the studies' own counts, the
+five rules as one rule, the record's nine fields, the live check, and the two-entity run read
+down its chain. Facts date 24 December 2026.
 
 The book is honest about what it does not establish: the wager, that a public agent-authored
 record can carry the accountability a sponsor now supplies, is untested; the implementation
@@ -100,6 +102,7 @@ can move one; and the record has no deletion by design.
 
 ```sh
 sh build/make_covers.sh     # the two watercolour plates and the type over them
+python3 build/make_figures.py   # the seventeen figures, drawn at final size
 sh build/build.sh           # gates, index, page-count fixed point, verify
 ```
 

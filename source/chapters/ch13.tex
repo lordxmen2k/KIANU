@@ -14,7 +14,19 @@ An action is a string the parties agree on --- \code{customs.file}, or \code{fre
 and the protocol gives it no structure. A resource is a string, and scope patterns are matched
 against it with the wildcard convention the implementation takes from the standard library:
 \code{consignment/*} covers \code{consignment/C-4417}, and \code{consignment/bookings/*}
-whose prefix is longer does not. A delegator is an agent's identity when the operation is done
+whose prefix is longer does not. Figure~\ref{fig:07-scope} shows the pattern test.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig07-scope.pdf}
+\caption[A scope is a pattern]{A scope is a pattern, and the prefix before the wildcard has
+to match: \code{consignment/*} covers \code{consignment/C-4417}, \code{consignment/bookings/*}
+does not, because its prefix is longer than the resource, and \code{entry/*} does not,
+because the first letter differs \src{45}.}
+\label{fig:07-scope}
+\end{figure}
+
+A delegator is an agent's identity when the operation is done
 on behalf of another agent and absent when it is not.
 
 The position is part of the signed statement, and Chapter 12 said why. The signature is over
@@ -25,7 +37,8 @@ be replayed at a position where the record happens to say something more conveni
 \idx{live check}\idx{reason code}
 The check reads the actor's view at the position the operation names, and the delegator's view
 at the same position if there is one. Then it asks four questions in order, and it returns on
-the first that fails, with a reason code and a sentence.
+the first that fails, with a reason code and a sentence. Figure~\ref{fig:13-gate} draws the
+order and the reasons on it.
 
 \begin{table}[htbp]
 \centering
@@ -45,6 +58,14 @@ the first that fails, with a reason code and a sentence.
 \label{tab:13-reasons}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig13-gate.pdf}
+\caption[The four legs of the live check]{The live check returns on the first failure. The four
+legs are asked in order, each leg has its reason code, and a pass prints all four booleans as
+true \src{45}\src{46}.}
+\label{fig:13-gate}
+\end{figure}
 The order of the four legs is not arbitrary, and the check's habit of returning on the first failure is a decision. Each reason names a different party's failure: \code{key\_superseded} and \code{bad\_signature} say the actor's signature is not the actor's to make at this position; \code{claim\_missing} says the actor never claimed this action; \code{grant\_missing} and \code{outside\_grant\_scope} say the delegator did not assign it, or assigned it less widely than the operation assumes; and \code{outside\_scope} says the actor's own boundary is narrower than the operation. A verifier that reported all four at once would be telling the actor which of its assumptions were wrong --- useful to an attacker probing the record, and no more useful to an honest party than the first failure. The implementation prints the four booleans of a pass and stops at the first false one of a failure, which is a shape that answers \emph{why} without answering \emph{what else} \src{46}. A pass has all four booleans true, and the implementation prints them so that a reader can see
 which leg failed rather than only that something did \src{46}:
 

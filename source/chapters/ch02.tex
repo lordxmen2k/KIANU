@@ -114,8 +114,20 @@ exposed a valid registration file with a live service endpoint, and 73.5, 59.2 a
 cent of reviewers were classified as coordinated \src{24}. The two studies measure different
 chains over different periods and the book never adds them together. What they establish
 together is that on-chain agent identity is a crowded and partly disappointing field rather
-than an empty one.
+than an empty one.  Figure~\ref{fig:02-population} draws the ten thousand and the three
+counts the study reports.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig02-population.pdf}
+\caption[The first ten thousand identities]{The first ten thousand identities on Ethereum
+mainnet as the study found them: 10,000 identities, of which 628 receive feedback, 67 expose
+a service record and 19 combine metadata, services, feedback and cross-chain registration,
+while the ten largest owner wallets hold 51.4 per cent of the identities. Each dot is one
+identity and the three counts are drawn at the same dot size, as three separate measurements
+of the same ten thousand rather than three drawings of the same dots \src{4}.}
+\label{fig:02-population}
+\end{figure}
 The nearest answer to an identity the agent owns and rotates without asking is KERI. The
 nearest proposal to an agent that owns itself on a chain is the draft that binds the token to
 an account, adds executor permissions and a liveness switch, and provides a recovery
@@ -128,8 +140,19 @@ these stand narrower precedents: capability tokens bound to an invocation \src{2
 short-lived self-managed identities verified at interaction time \src{26}, a deployed
 credential infrastructure with a boundary check anyone can recompute \src{27}, a naming
 service built on certificates \src{29}, and a survey of registries that finds the naming
-problem still described by Zooko's triangle \src{28}.
+problem still described by Zooko's triangle \src{28}. Figure~\ref{fig:02-chains} sets the two
+percentages side by side.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig02-chains.pdf}
+\caption[Validity and coordination, three chains]{Two measures on one per-cent scale, for
+Ethereum, BNB Smart Chain and Base between deployment and 13 May 2026: the share of
+registrations that exposed a valid registration file with a live service endpoint, and the
+share of reviewers classified as coordinated. The two studies measure different chains over
+different periods and the book never adds them together \src{24}.}
+\label{fig:02-chains}
+\end{figure}
 \section{The claims the record contradicts}
 \idx{claim of priority}
 A survey is only useful to a book if it removes claims as well as supports them. The table

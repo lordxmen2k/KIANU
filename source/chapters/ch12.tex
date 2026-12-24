@@ -66,7 +66,17 @@ compared, and the comparison names what changed. The implementation returns, for
 that differs, its value before and after \src{46}. In the demonstration, a claim filed at
 position 5 adds a skill, and the fold at position 3 beside the fold at position 5 reports exactly
 that: the skills list before was the one action and after it was the two \src{47}.
+Figure~\ref{fig:12-fold} draws the two folds and the difference.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig12-fold.pdf}
+\caption[The view is a fold up to a position]{The view is a fold up to a position, and two folds
+of one chain give a difference. Reading orinoco-9 at seq 3 and at seq 5 shows the skill a later
+claim added, with no notice to the verifier, while the operation already checked at its own
+position is unchanged \src{46}\src{47}.}
+\label{fig:12-fold}
+\end{figure}
 That comparison is how a verifier detects a change that a party would rather not mention. Two
 detections matter and they are the two the demonstration makes. An agent that gains a skill has
 gained it in public: the fold at the earlier position still reads the earlier claim, and the

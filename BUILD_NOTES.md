@@ -49,6 +49,31 @@ the idiom: Babylonian, a papyrus ground, cuneiform geometry. Plates are drawn in
 (`build/make_art.py`), no lettering; the type is set in `source/cover_front.tex` and
 `source/cover_back.tex`.
 
+## The figures
+
+Sixteen figures were drawn for this edition and one was already in the front matter, so the
+book carries seventeen plates and a List of Figures with seventeen entries. Each is drawn at
+final size in `build/make_figures.py` on shared style in `build/figstyle.py`: the page
+ground `#F6EFDB`, the lapis accent, the same three IBM Plex faces, over a 4.617-inch canvas
+(332.44 pt, the text width) so that nothing is scaled by `\includegraphics`. Every number
+in a figure is a number the ledger already carries, with the row cited in the caption: rows 4
+and 24 for the two survey plates, rows 45 to 47 for the record and the demonstration.
+
+The set, by chapter: 2.1 the first ten thousand identities as a stipple field; 2.2 validity
+and reviewer coordination on three chains; 3.1 the five rules as one rule; 4.1 the key to
+name chain beside a method; 6.1 pre-committed rotation; 7.1 the scope pattern test; 8.1 the two
+roads; 9.1 the record and what it does not hold; 10.1 the lifetime of an identity; 11.1 the
+nine fields and the two spans that cover them; 12.1 the fold and the difference, with the diff
+the implementation prints; 13.1 the four legs and their reasons; 14.1 the nine entries on one
+spine; 15.1 the five operations at their positions; 19.1 the three findings; 20.1 the six
+fronts. `python3 build/make_figures.py` redraws all of them; naming one redraws one.
+
+Two layout rules the figures forced. The front-matter plate is numbered `I`, not `0.1`: the
+figure counter is chapter-based, and a grouped `\renewcommand{\thefigure}{\Roman{figure}}` in
+`frontmatter.tex` keeps the preface out of chapter zero. And float pages are made to start at
+the top (`\@fptop` 0pt) with `\topfraction` 0.85, which cost six pages: a tall plate now
+shares a page with text instead of taking an empty one.
+
 ## Two collisions the safe-area check could not see
 
 The finished PDF was clean on every gate and still had two places where words sat on top of

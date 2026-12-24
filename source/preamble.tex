@@ -193,6 +193,17 @@
   {\raggedright\itshape\fontsize{10.5}{14.6}\selectfont\color{slate}#1\par}%
   \vspace{7pt}}
 
+% ---- floats: a plate page starts at the top ------------------------------
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.50}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
 % ---- counters and captions ---------------------------------------------
 \numberwithin{equation}{chapter}
 \numberwithin{figure}{chapter}

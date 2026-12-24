@@ -20,8 +20,19 @@ reputation, no feedback and no validation registry: those are separate systems i
 existing registry, and removing them is what keeps the record to a single authority --- the
 holder of the key \src{3}. There is no off-chain document the record depends on: the largest
 registry's identities usually resolve to a file at a URI, and this one has no such seam
-\src{3}. And there is no receipt.
+\src{3}. And there is no receipt. Figure~\ref{fig:09-boundary} draws the boundary.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig09-boundary.pdf}
+\caption[The record and what it does not hold]{The record holds four fields, each a statement
+the agent can be held to. The six on the right are outside the record by design, and each has
+its reason: endpoints are a routing question, reputation is a second authority, an off-chain
+document is the seam the largest registry has and this one avoids, a receipt is what the check
+writes nothing of, a timestamp is what a position deliberately is not, and a person's name is
+a claim that cannot lawfully be read \src{3}\src{45}.}
+\label{fig:09-boundary}
+\end{figure}
 The four fields are chosen because each is a statement the agent can be held to. A skill is a
 statement of what it will be asked to do; an assignment is a statement of what it has
 authorised another to do; a scope is a statement of where its own operations will fall. A

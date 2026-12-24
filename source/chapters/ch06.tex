@@ -70,13 +70,24 @@ claims may be filed between the commitment and the rotation. The statement there
 only the agent, the kind and the new key; the entry that publishes it supplies the position;
 and the commitment binds the statement, not the entry. The reference implementation's tests
 include the case this rules out: a rotation to a key the agent never committed, which is
-refused at the fourth check \src{47}.
+refused at the fourth check \src{47}. Figure~\ref{fig:06-prerotation} draws the commitment
+and what it closes.
 
 \begin{record}
 register  { key, commit_next }        commit_next = sha256(signed statement)
 rotate    { key, statement, statement_sig, commit_next }
           statement = { "agent": id, "kind": "rotate", "key": <new key> }
 \end{record}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig06-prerotation.pdf}
+\caption[Pre-committed rotation]{Pre-committed rotation. The agent signs a statement naming
+its successor and publishes only the hash of that statement; the rotation publishes the
+statement, and the record checks the hash against the commitment. A thief holding the current
+key can sign claims while that key is current and cannot name a successor \src{7}\src{45}.}
+\label{fig:06-prerotation}
+\end{figure}
 
 \section{What is removed, and what that costs}
 \idx{recovery}\idx{key custody}

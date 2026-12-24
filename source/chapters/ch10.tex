@@ -23,8 +23,18 @@ admission that the key is not the identity. The protocol's fourth rule refuses t
 \idx{mortality}\idx{sovereignty}
 The rule in one sentence: rotation is pre-committed to a successor the holder chose in advance,
 and nothing else changes the key. There is no entry type that restores, no custodian who signs
-and no quorum that votes.
+and no quorum that votes. Figure~\ref{fig:10-mortality} draws one lifetime.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig10-mortality.pdf}
+\caption[The lifetime of an identity]{The lifetime of an identity. Rotation is pre-committed, so
+the name survives a key change; losing the last key ends the identity, and nothing in the record
+restores it, while the history stays readable. Every other design in the survey keeps a way
+back, and the authority to use that way back is an identity other than the key
+\src{7}\src{11}.}
+\label{fig:10-mortality}
+\end{figure}
 The argument is in three parts and they are of different kinds. The first is a matter of
 meaning. If somebody else can restore the key, then the identity is not the key; it is a
 relationship with that somebody, and the record is a record of a relationship rather than of a

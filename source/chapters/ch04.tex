@@ -21,8 +21,19 @@ the other, and it deliberately leaves the method rules to whoever writes them. T
 is why the Recommendation can hold for half a decade while the methods multiply: it is a
 skeleton, not a policy. What it does not give an agent is a record of claims. A DID document
 says which keys can sign and what they are for; it does not say what the holder can do, what
-it has been assigned, or what it has done.
+it has been assigned, or what it has done. Figure~\ref{fig:04-keyname} puts the two routes
+beside each other.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig04-keyname.pdf}
+\caption[From a key to a name]{From a key to a name. In this protocol the name is a prefix and
+the first forty hex digits of the digest of the public key, so the name carries the key it
+names and no registry is consulted to learn it. A method on a chain resolves a name into a
+document that says which keys can sign; neither kind of document says what the holder may
+do \src{1}\src{2}\src{45}.}
+\label{fig:04-keyname}
+\end{figure}
 \section{The method on a chain}
 \idx{did:ethr}\idx{ERC-1056}
 The Ethereum method, \code{did:ethr}, was the first place a self-sovereign identifier met an

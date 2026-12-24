@@ -30,11 +30,21 @@ itself; one is the body; one is the seal; one is the seal's own digest.
 \label{tab:11-fields}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig11-anatomy.pdf}
+\caption[The nine fields of an entry]{The nine fields of one entry. The signature covers
+seven of them, from \code{v} to \code{body}; the hash covers eight, from \code{v} to
+\code{sig}. The \code{prev} field carries the hash of the entry before, which is what makes
+the record a chain \src{45}.}
+\label{fig:11-anatomy}
+\end{figure}
 Nine is not a number chosen for symmetry, and the cost of a tenth is worth stating. Every field is read by every verifier on every fold of every record, so a field is a permanent tax on the check; and a field that may be omitted or defaulted is a place where two implementations can disagree about the canonical form. The nine are the smallest set from which a reader can recompute a signature, recompute a digest, and know which key to check the signature against. A tenth field --- a timestamp, a previous view digest, a block number --- would be legible and would change the format: a timestamp would make the position and the time one thing (Chapter 12), a view digest would make a view a commitment rather than a reading, and a block number would bind the record to a particular chain's block space. Each of those is a coherent extension and none is in the specification, which is why the specification lists three types and nine fields and calls the list closed \src{45}. The fields are worth reading as a sentence. An entry says: at position \code{seq} of this
 named \code{chain}, following the entry whose digest is \code{prev}, this \code{agent} states
 this \code{body}, under version \code{v}, and the statement is signed by this \code{key} and
 has this \code{hash}. The signature covers everything but the signature and the hash; the
-hash covers everything but the hash itself.
+hash covers everything but the hash itself. Figure~\ref{fig:11-anatomy} draws the nine
+fields and the two spans that cover them.
 
 \section{The canonical form}
 \idx{canonical form}\idx{signature}

@@ -17,6 +17,7 @@ source/_*
 
 # generated previews
 preview/
+figures/*.png
 
 # Python
 __pycache__/

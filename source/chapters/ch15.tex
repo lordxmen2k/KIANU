@@ -9,6 +9,8 @@ away from it.}
 \idx{transcript}\idx{evidence}
 Read as a table, the transcript maps one line to one rule, and the mapping is how a reader can
 tell an implementation that does the protocol from one that merely prints a verdict.
+Figure~\ref{fig:15-verdicts} places the five operations at the positions they are checked
+under.
 
 \begin{table}[htbp]
 \centering
@@ -30,6 +32,15 @@ tell an implementation that does the protocol from one that merely prints a verd
 \label{tab:15-steps}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig15-verdicts.pdf}
+\caption[Five operations at their positions]{The five operations at the positions they are
+checked under: one passes, three fail at three different legs, and one passes with the key the
+rotation produced. At position 8 the record also refuses an altered entry and a claim
+appended with the superseded key \src{47}.}
+\label{fig:15-verdicts}
+\end{figure}
 One line in that table deserves a second reading: step 3. The assignment is written by the
 party that has the authority to write it --- the delegator --- in the delegator's own chain,
 with the scope it will accept. That is the difference between a claim record and a delegation
